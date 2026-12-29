@@ -1,0 +1,56 @@
+@startuml
+
+actor ShowDesigner as crm
+
+participant CreatePublicFigureUI as ui <<presentation>>
+participant CreatePublicFigureController as ctrl <<application>>
+
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database FigureRepository as repo <<repository>>
+participant AuthorizationService as service2 <<application>>
+participant Figure as figure <<domain>>
+
+
+activate crm
+crm --> ui : enter
+activate ui
+    ui --> ctrl : create
+    activate ctrl
+
+
+    ctrl --> persistence**: repositories()
+   activate persistence
+    persistence --> factory**: create
+    persistence --> ctrl: factory
+    deactivate persistence
+
+    ctrl-->factory: figure()
+    activate factory
+    factory --> repo**: create
+    factory -->ctrl: figure repository
+    deactivate factory
+    deactivate ctrl
+    ui--> crm: asks for the new figure info(code, description,\n category name, version and keyword(s)
+    crm --> ui: gives all info for the new figure
+    ui --> ctrl: createFigure(code, description, category name, version, keywords)
+    activate ctrl
+      ctrl --> service2: getCurrentUser()
+      note right: the show designer, who creates the figure, info should be stored
+      activate service2
+      service2 --> ctrl: current user
+      deactivate service2
+       ctrl --> Figure ** : creates
+
+           ctrl --> repo: save(figure)
+           activate repo
+                      deactivate repo
+
+           ctrl--> ui: (in)successfull message
+           deactivate ctrl
+
+           deactivate repo
+           ui --> crm: shows a (in)successfull message of the operation
+
+       deactivate ui
+       @enduml

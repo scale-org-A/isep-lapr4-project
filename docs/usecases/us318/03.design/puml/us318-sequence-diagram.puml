@@ -1,0 +1,71 @@
+@startuml
+
+actor CRMManager  as crm
+
+participant UI as ui <<presentation>>
+participant ConfigureTemplateController as ctrl <<application>>
+participant ConfigureTemplateService as service <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database ProposalTemplateRepository as repo <<repository>>
+participant GrammarToolFactory as grammarTool <<application>>
+participant ProposalTemplate as template <<domain>>
+
+
+activate crm
+crm -> ui : enter
+activate ui
+    ui -> ctrl : create
+    ui -> ctrl : getAllTemplatePlugins()
+    activate ctrl
+   ctrl -> service **: create
+   deactivate ctrl
+    activate service
+
+    service -> persistence**: repositories()
+   activate persistence
+    persistence -> factory**: create
+    persistence --> service: factory
+    deactivate persistence
+
+    service->factory: proposalTemplates()
+    activate factory
+deactivate service
+    factory -> repo**: create
+   factory -->service: proposal template repository
+            deactivate factory
+            activate service
+            service -> grammarTool:getSupportedTemplateTypes()
+            activate grammarTool
+            grammarTool --> service: supported templates plugins
+            deactivate grammarTool
+            service --> ctrl: supported templates plugins
+                        deactivate service
+
+            activate ctrl
+                        ctrl --> ui: supported templates plugins
+                        deactivate ctrl
+                 ui --> crm: asks for template name and content and show supported templates and asks to choose one
+crm ->ui: inputs data and chooses a plugin
+ui-> ctrl:configureTemplate(name, content, plugin)
+activate ctrl
+ctrl -> service: configureTemplate(name, content, plugin);
+activate service
+deactivate ctrl
+service -> repo: findByName(name)
+activate repo
+note right: checks if the theree is a template\n with that name in the system
+repo --> service: boolean
+deactivate repo
+service -> template: create
+service --> ctrl: boolean
+deactivate service
+activate ctrl
+
+ctrl -->ui : boolean
+deactivate ctrl
+
+             ui --> crm: sends an in(successfull) message
+
+       deactivate ui
+       @enduml

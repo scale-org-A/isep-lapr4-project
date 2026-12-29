@@ -1,0 +1,33 @@
+@startuml
+participant AddDroneMaintenanceRecordUI as UI <<presentation>>
+participant ListMaintenanceTypeController as Controller <<application>>
+participant MaintenanceTypeRepository as Repo <<repository>>
+participant MaintenanceTypeMapper as Mapper <<mapper>>
+
+activate UI
+
+group List Maintenance Types
+
+    UI -> Controller : listAllMaintenanceTypes()
+    activate Controller
+
+    ref over Controller : **(/reference_sds/Authorization)** Authorization Drone Tech 
+
+    Controller -> Repo : findAllMaintenanceTypes()
+    activate Repo
+    Repo --> Controller : Iterable<MaintenanceType>
+    deactivate Repo
+
+    Controller -> Mapper : toDTOList(Iterable<MaintenanceType>)
+    activate Mapper
+    Mapper --> Controller : List<MaintenanceTypeDTO>
+    deactivate Mapper
+
+    Controller --> UI : maintenanceTypeDTOs
+    deactivate Controller
+
+end
+
+deactivate UI
+
+@enduml

@@ -1,0 +1,116 @@
+@startuml
+
+package UI{
+class CreateDroneModelUI{
+    - CreateDroneModelController ctrl
+    + doShow(): boolean
+    + headline(): String
+}
+}
+
+package Controller{
+class CreateDroneModelController {
+    - DroneModelRepository droneModelRepository
+    - ProgrammingLanguageRepository programmingLanguageRepository
+    - ProgrammingLanguageDTOMapper mapper
+    + createWindBehaviourList(maxSpeeds, minSpeeds, drifts, safeToFly)
+    + createDroneModel(name, windBehaviourList, language)
+    + createAndSaveDroneModel(name, windBehaviourList, language)
+    + listProgrammingLanguages()
+}
+}
+
+package Repository{
+class RepositoryFactory {
+    + droneModels(): DroneModelRepository
+    + programmingLanguages(): ProgrammingLanguageRepository
+}
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+interface DroneModelRepository {
+    + save(droneModel)
+}
+
+class JpaDroneModelRepository {
+    + save(droneModel)
+}
+
+class InMemoryDroneModelRepository {
+   + save(droneModel)
+}
+
+interface ProgrammingLanguageRepository {
+    + save(programmingLanguage)
+    + findAllProgrammingLanguages()
+    + findProgrammingLanguageByID(languageId)
+}
+
+class JpaProgrammingLanguageRepository{
+    + save(programmingLanguage)
+    + findAllProgrammingLanguages()
+    + findProgrammingLanguageByID(languageId)
+}
+
+class InMemoryProgrammingLanguageRepository{
+    + save(programmingLanguage)
+    + findAllProgrammingLanguages()
+    + findProgrammingLanguageByID(languageId)
+}
+
+
+}
+
+package Domain{
+class DroneModel{
+    - droneModelName: DroneModelName
+    - droneWindBehaviours: List<DroneWindBehaviour>
+    - programmingLanguage: ProgrammingLanguage
+}
+
+class DroneWindBehaviour {
+    - minSpeed: float
+    - maxSpeed: float
+    - drift: float
+    - safeToFly: boolean
+}
+
+class ProgrammingLanguage {
+}
+
+class DroneModelName <<vo>>
+class DroneModelId <<vo>>
+}
+
+package DTO {
+class ProgrammingLanguageDTO {
+}
+
+class ProgrammingLanguageDTOMapper {
+    + toDTOList(List<ProgrammingLanguage>)
+}
+}
+
+CreateDroneModelUI --left> CreateDroneModelController
+CreateDroneModelController "1" --> "1" DroneModelRepository
+CreateDroneModelController "1" --> "1" ProgrammingLanguageRepository
+CreateDroneModelController "1" --> "1" ProgrammingLanguageDTOMapper
+PersistenceContext "1" --> "1" RepositoryFactory
+RepositoryFactory "1" --> "*" DroneModelRepository
+RepositoryFactory "1" --> "*" ProgrammingLanguageRepository
+CreateDroneModelController "1" --down> "1" PersistenceContext
+DroneModelRepository "1" <|.. "1" JpaDroneModelRepository: implements
+DroneModelRepository "1" <|.. "1" InMemoryDroneModelRepository: implements
+ProgrammingLanguageRepository "1" <|.. "1" JpaProgrammingLanguageRepository: implements
+ProgrammingLanguageRepository "1" <|.. "1" InMemoryProgrammingLanguageRepository: implements
+
+DroneModel *-- DroneModelId
+DroneModel *-- DroneModelName
+DroneModel "1" *-- "*" DroneWindBehaviour
+DroneModel "*" --> "1" ProgrammingLanguage
+
+ProgrammingLanguageDTOMapper ..> ProgrammingLanguage: uses
+ProgrammingLanguageDTOMapper ..> ProgrammingLanguageDTO: creates
+@enduml

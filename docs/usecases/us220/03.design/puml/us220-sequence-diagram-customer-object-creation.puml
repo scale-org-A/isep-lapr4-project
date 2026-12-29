@@ -1,0 +1,59 @@
+@startuml Customer_Object_Creation
+' Subdiagram focusing on customer object creation
+participant RegisterCustomerController as Controller <<application>>
+participant CustomerBuilder as Builder <<application>>
+participant Customer as Customer <<domain>>
+
+== Customer Object Creation ==
+
+activate Controller
+
+Controller -> Builder : new CustomerBuilder()
+activate Builder
+
+Builder --> Controller : Return builder
+deactivate Builder
+
+Controller -> Builder : withName()
+activate Builder
+
+Builder --> Controller : Return builder
+deactivate Builder
+
+Controller -> Builder : withCustomerID()
+activate Builder
+
+Builder --> Controller : Return builder
+deactivate Builder
+
+Controller -> Builder : withCustomerAddress()
+activate Builder
+
+Builder --> Controller : Return builder
+deactivate Builder
+
+Controller -> Builder : withCustomerType()
+activate Builder
+
+Builder --> Controller : Return builder
+deactivate Builder
+
+Controller -> Builder : withCustomerVAT()
+activate Builder
+
+Builder --> Controller : Return builder
+deactivate Builder
+
+Controller -> Builder : build()
+activate Builder
+
+Builder -> Customer : new Customer(Name, VAT, Address, CustomerType)
+activate Customer
+
+Customer --> Builder : Return customer
+deactivate Customer
+
+Builder --> Controller : Return customer
+deactivate Builder
+
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Edit a maintenance type Success Scenario
+
+autonumber
+
+actor "Drone Tech" as DT
+participant ":System" as System
+
+activate DT
+
+DT -> System : asks to edit a maintenance type
+activate System
+
+System --> DT: asks to select a maintenance type
+deactivate System
+DT -> System: selects maintenance type
+activate System
+System --> DT: requests to select the field to be edited
+deactivate System
+DT -> System: selects field to be edited
+activate System
+System --> DT: requests data
+deactivate System
+DT -> System: inputs data
+activate System
+System --> DT : shows all data of the maintenance type\n and displays operation success
+deactivate System
+
+@enduml

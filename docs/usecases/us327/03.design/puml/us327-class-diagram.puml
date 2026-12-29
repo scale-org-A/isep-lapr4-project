@@ -1,0 +1,80 @@
+@startuml
+
+package Domain {
+    class Drone {
+        +serialNumber: DroneSerialNumber
+        +usageTime: UsageTime
+        +registerUsage(date: LocalDate, usage: UsageTime): void
+    }
+
+    class DroneSerialNumber {
+        +DroneSerialNumber(serial: String)
+    }
+
+    class UsageTime {
+        +UsageTime(hhmm: String)
+    }
+}
+
+package Repository {
+    interface DroneRepository {
+        +findBySerialNumber(DroneSerialNumber): Drone
+        +save(Drone): Drone
+    }
+    
+    interface RepositoryFactory {
+        +drones(ctx: TransactionalContext): DroneRepository
+    }
+}
+
+package Services {
+    class AuthorizationService {
+        +ensureAuthenticatedUserHasAnyOf(Roles...): void
+        +getCurrentUser(): User
+    }
+    
+    class PersistenceContext {
+        +repositories(): RepositoryFactory
+        +newTransactionalContext(): TransactionalContext
+    }
+    
+    class RegisterUsageService {
+        -authz: AuthorizationService
+        -txCtx: TransactionalContext
+        -droneRepo: DroneRepository
+        +registerUsage(droneSerial: String, usageHHMM: String): void
+    }
+}
+
+package Controller {
+    class RegisterUsageController {
+        -service: RegisterUsageService
+        +registerUsage(droneSerial: String, usageHHMM: String): void
+    }
+    
+    class ListDroneMaintenanceHistoryController {
+        +listAllDrones(): Iterable<DroneDTO>
+    }
+}
+
+package UI {
+    class RegisterUsageTimeUI {
+        -droneListCtrl: ListDroneMaintenanceHistoryController
+        -controller: RegisterUsageController
+        +doShow(): boolean
+        +headline(): String
+    }
+}
+
+' Relationships
+RegisterUsageTimeUI "1" -- "1" ListDroneMaintenanceHistoryController : uses >
+RegisterUsageTimeUI "1" -- "1" RegisterUsageController               : uses >
+RegisterUsageController   "1" -- "1" RegisterUsageService              : uses >
+RegisterUsageService      "1" -- "1" AuthorizationService               : uses >
+RegisterUsageService      "1" -- "1" PersistenceContext                 : uses >
+RegisterUsageService      "1" .. "1" DroneRepository                    : uses >
+
+PersistenceContext "1" -- "1" RepositoryFactory : provides >
+RepositoryFactory    "1" -- "1" DroneRepository : provides >
+
+@enduml

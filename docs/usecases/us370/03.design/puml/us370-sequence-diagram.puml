@@ -1,0 +1,77 @@
+@startuml
+
+actor Customer as customer
+
+participant UI as ui <<presentation>>
+participant ShowProposalResource  as ctrl <<application>>
+participant ShowProposalService as service <<application>>
+participant AnalyseShowProposalController as UCController <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database ShowProposalRepository as repo <<repository>>
+participant ShowProposalMapper as mapper <<domain>>
+participant ShowProposalDTO as dto <<domain>>
+
+
+
+activate customer
+customer -> ui : enter
+activate ui
+    ui -> ctrl : create
+   activate ctrl
+
+
+ui-> ctrl: getPendingShowProposals()
+ctrl -> service**: create
+ctrl -> service: getShowProposalById()
+   activate service
+   deactivate ctrl
+
+    service -> UCController**: create
+    service -> UCController: getShowProposalById()
+    activate UCController
+    deactivate service
+    UCController -> persistence**: repositories()
+   activate persistence
+    persistence -> factory**: create
+    persistence --> UCController: factory
+    deactivate persistence
+
+        UCController->factory: showProposal()
+
+    activate factory
+
+    deactivate ctrl
+    factory -> repo**: create
+
+   factory --> UCController: show proposal repository
+   deactivate factory
+
+        UCController -> repo: findById(id)
+        activate repo
+        repo --> UCController : show proposal
+        deactivate repo
+        UCController -> service: show proposal
+        deactivate UCController
+        activate service
+        service -> mapper: toDTO(show proposal)
+        deactivate service
+        activate mapper
+        deactivate ctrl
+
+      mapper --> dto : ShowProposalDTO=toDTO(show proposal)
+                      activate dto
+                      deactivate dto
+     mapper -->  service : ShowProposalDTO
+           deactivate mapper
+activate service
+
+     service --> ctrl : ShowProposalDTO
+          activate ctrl
+
+     deactivate service
+     ctrl --> ui: ShowProposalDTO
+     deactivate ctrl
+        ui --> customer: displays show proposal details
+       deactivate ui
+       @enduml

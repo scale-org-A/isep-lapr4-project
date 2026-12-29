@@ -1,0 +1,81 @@
+@startuml
+
+package UI{
+class ListMaintenanceTypeUI{
+    - ListMaintenanceTypeController ctrl
+    + doShow(): boolean
+    + headline(): String
+}
+}
+
+package Controller{
+class ListMaintenanceTypeController {
+    - MaintenanceTypeRepository maintenanceTypeRepository
+    + listMaintenanceType(): List<MaintenanceTypeDTO>
+}
+}
+
+package Repository{
+class RepositoryFactory {
+    + maintenanceTypes(): MaintenanceTypeRepository
+}
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+interface MaintenanceTypeRepository {
+    + findAllMaintenanceTypes(): List<MaintenanceType>
+}
+
+class JpaMaintenanceTypeRepository {
+    + findAllMaintenanceTypes(): List<MaintenanceType>
+}
+
+class InMemoryMaintenanceTypeRepository {
+    + findAllMaintenanceTypes(): List<MaintenanceType>
+}
+}
+
+package Domain{
+class MaintenanceTypeDTO{
+    - maintenanceTypeName: String
+    - maintenanceTypeDescription: String
+    - resetUsageTime: boolean
+}
+
+class MaintenanceTypeMapper{
+    + toDTOList(List<MaintenanceType>): List<MaintenanceTypeDTO>
+    + toDTO(MaintenanceType): MaintenanceTypeDTO
+}
+
+class MaintenanceType{
+    - maintenanceTypeName: MaintenanceTypeName
+    - maintenanceTypeDescription: MaintenanceTypeDescription
+    - resetUsageTime: resetUsageTime
+}
+
+class MaintenanceTypeName <<vo>>
+class MaintenanceTypeId <<vo>>
+class MaintenanceTypeDescription <<vo>>
+class ResetUsageTime <<vo>>
+}
+
+ListMaintenanceTypeUI <-- ListMaintenanceTypeController
+ListMaintenanceTypeController "1" --> "1" MaintenanceTypeRepository
+
+PersistenceContext "1" --> "1" RepositoryFactory
+RepositoryFactory "1" --> "*" MaintenanceTypeRepository
+ListMaintenanceTypeController "1" --down> "1" PersistenceContext
+MaintenanceTypeRepository "1" <|.. "1" JpaMaintenanceTypeRepository: implements
+MaintenanceTypeRepository "1" <|.. "1" InMemoryMaintenanceTypeRepository: implements
+
+MaintenanceType *-- MaintenanceTypeId
+MaintenanceType *-- MaintenanceTypeName
+MaintenanceType *-- MaintenanceTypeDescription
+MaintenanceType *-- ResetUsageTime
+
+MaintenanceTypeMapper --> MaintenanceTypeDTO: creates
+MaintenanceTypeMapper --> MaintenanceType: uses
+ListMaintenanceTypeController --left> MaintenanceTypeMapper
+@enduml

@@ -1,0 +1,114 @@
+@startuml
+
+actor CRMCollaborator as crm
+
+participant EditCustomerRepresentativeUI as ui <<presentation>>
+participant EditCustomerRepresentativeController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database CustomerRepresentativeRepository as repo <<repository>>
+participant CustomerRepresentativeDTOMapper as mapper
+participant CustomerRepresentativeDTO as dto
+participant CustomerRepresentative as rep <<domain>>
+database UserRepository as userrepo <<repository>>
+participant SystemUser as SUser <<domain>>
+
+activate crm
+crm --> ui : enter
+activate ui
+    ui --> ctrl : create
+    activate ctrl
+
+    'creation of components
+    ctrl --> mapper: create
+    activate mapper
+    ctrl --> persistence: repositories()
+    activate persistence
+    deactivate ctrl
+    persistence --> factory: create
+    deactivate mapper
+    activate factory
+    persistence --> ctrl: factory
+    deactivate factory
+    activate ctrl
+    deactivate persistence
+
+    ctrl --> factory: customerRepresentativeRepository()
+    activate factory
+    factory --> repo: create
+    activate repo
+    factory --> ctrl: customerRepresentativeRepository
+    deactivate factory
+    ui --> ctrl: listCustomerRepresentatives()
+
+    'get the list to show to the crm
+    ctrl --> repo: findAllCustomerRepresentatives()
+    repo --> ctrl: list with all customer representatives
+    deactivate repo
+
+    'do the conversion to dto
+            ctrl --> mapper : toDTOlist(customerRepresentativesList)
+                deactivate ctrl
+                activate mapper
+                    loop for each customerRepresentative in customerRepresentativesList
+                        mapper --> dto : CustomerRepresentativeDTO = toDTO(customerRepresentativesList)
+                            activate dto
+                            deactivate dto
+                    end loop
+                    mapper --> ctrl : customerRepresentativeDTOList
+                    activate ctrl
+                deactivate mapper
+                    ctrl --> ui : customerRepresentativeDTOList
+                    deactivate ctrl
+    deactivate ctrl
+
+    '1st interaction of ui and crm
+    ui --> crm: lists all the customer representatives
+    crm --> ui: selects the representative to change
+    ui --> crm: requests the data to be changed (email\nand phone number)
+    crm --> ui: gives data to be changed
+
+    'doing edition on customer representative
+    ui --> ctrl : editCustomerRepresentative(representativeID, repPhoneNumber, repEmail)
+    activate ctrl
+
+    ctrl-->repo: findCustomerRepresentativebyId(representativeID)
+    activate repo
+
+    repo -->ctrl: customer representative
+    deactivate repo
+
+    ctrl-->rep: editCustomerRepresentative(repPhoneNumber, repEmail)
+    deactivate ctrl
+    activate rep
+
+    rep-->ctrl: edited customer representative
+    deactivate rep
+    activate ctrl
+
+    ctrl --> repo: saveEditedCustomerRepresentative(customerRepresentative)
+    activate repo
+
+    'the edition needs to also be done on the system user corresponding to the rep
+    ctrl --> userrepo: findByActive(representativeID)
+    activate userrepo
+
+    userrepo --> ctrl: the system user associated to this customer representative
+    deactivate userrepo
+
+    ctrl --> SUser: editEmail(repEmail)
+    activate SUser
+
+    SUser --> ctrl: edited system user
+    deactivate SUser
+
+    'final steps
+    ctrl-->ui: edited customer representative
+    deactivate repo
+    deactivate ctrl
+
+    ui-->crm: show edited customer representative
+    deactivate ui
+
+
+    @enduml

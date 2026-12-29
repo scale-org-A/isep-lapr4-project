@@ -1,0 +1,40 @@
+@startuml
+actor "CRM Collaborator" as crm
+
+participant EditShowRequestUI as ui <<presentation>>
+participant ShowRequestController as ctrl <<application>>
+participant ShowRequest as showRequest <<domain>>
+database ShowRequestRepository as repo <<persistence>>
+
+note right of crm
+    This exchange occurs in the list of show requests,
+    where the user can select a show request to edit.
+end note
+crm -> ui : Requests to edit an existing show request by inserting it's ordinal number
+activate ctrl
+
+ctrl -> repo : findById(ShowRequestId)
+alt Show Request not found
+    repo --> ctrl : null
+    ctrl --> ui : Error "Show request no longer exists"
+    note right of crm
+        The user is then redirected to the list of show requests.
+        This error should not occur as long as the system is managed by a single user concurrently.
+    end note
+else Show Request found
+    repo --> ctrl : showRequest
+    ctrl -> ui : showRequest
+    ui --> crm : show showRequest data
+    crm -> ui : inserts new data
+    ui -> ctrl : updateShowRequest(ShowRequestId, newData)
+    ctrl -> domain : updateShowRequest(ShowRequestId, newData)
+    ctrl -> repo : save(showRequest)
+    repo -> ctrl : showRequest saved
+    ctrl --> ui : updated ShowRequest
+    deactivate ctrl
+    ui --> crm : show message of success
+end
+deactivate ctrl
+
+ui -> crm : Shows success or error message
+@enduml

@@ -1,0 +1,107 @@
+@startuml
+
+package UI{
+class ListDronesFromInventoryUI{
+    - ListDronesFromInventoryController ctrl
+    + doShow()
+    + headline()
+    - displayListDrones()
+}
+}
+
+package Controller{
+class ListDronesFromInventoryController {
+    - DroneRepository droneRepository
+    - DroneDTOMapper mapper
+    - DroneModelRepository droneModelRepository
+    - DroneModelDTOMapper modelMapper
+    + listActiveDronesFromModel(droneModelId): List<DroneDTO>
+    + listDroneModels(): List<DroneModelDTO>
+}
+}
+
+package Repository{
+class RepositoryFactory {
+    + droneRepository(): DroneRepository
+}
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+interface DroneRepository {
+    + findAllActiveDronesFromModel(droneModelId): List<DroneDTO>
+}
+
+interface DroneModelRepository{
+    + findAllDroneModels(): List<DroneModelDTO>
+}
+
+class JpaDroneRepository {
+    + findAllActiveDronesFromModel(droneModelId): List<DroneDTO>
+}
+
+class InMemoryDroneRepository {
+    + findAllActiveDronesFromModel(droneModelId): List<DroneDTO>
+}
+
+class JpaDroneModelRepository {
+    + findAllDroneModels(): List<DroneModelDTO>
+}
+
+class InMemoryDroneModelRepository {
+    + findAllDroneModels(): List<DroneModelDTO>
+}
+
+}
+
+package Domain{
+
+class DroneDTO {
+    - droneSerialNumber: DroneSerialNumber
+    - acquisitionDate: AcquisitionDate
+    - disableDate: DisableDate
+    - disableReason: DisableReason
+    - droneStatus: DroneStatus
+    - droneModelId: DroneModelId
+    + DroneDTO(droneSerialNumber, droneModelId, acquisitionDate, disableDate, disableReason, droneStatus)
+}
+
+class DroneDTOMapper {
+    + create(dto: DroneDTO, drone: Drone)
+    + toDTOlist(dronesList): List<DroneDTO>
+}
+
+class DroneModelDTO{
+    - droneModelId: DroneModelId
+    - droneModelName: DroneModelName
+    - droneWindBehaviour: DroneWindBehaviour
+    + DroneModelDTO(droneModelId, droneModelName, droneWindBehaviour)
+}
+
+class DroneModelDTOMapper {
+    + create(dto: DroneDTO, drone: Drone)
+    + toDTOlist(droneModelsList): List<DroneModelDTO>
+}
+}
+
+
+ListDronesFromInventoryUI --left> ListDronesFromInventoryController
+ListDronesFromInventoryController "1" --> "1" DroneRepository
+ListDronesFromInventoryController "1" --> "1" DroneModelRepository
+PersistenceContext "1" --> "*" RepositoryFactory
+RepositoryFactory "1" --> "*" DroneRepository
+RepositoryFactory "1" --> "*" DroneModelRepository
+ListDronesFromInventoryController "1" --down> "1" PersistenceContext
+DroneRepository "                1" <|.. "          1" JpaDroneRepository: implements
+DroneRepository "                1" <|.. "          1" InMemoryDroneRepository: implements
+DroneModelRepository "                1" <|.. "          1" JpaDroneModelRepository: implements
+DroneModelRepository "                1" <|.. "          1" InMemoryDroneModelRepository: implements
+ListDronesFromInventoryController "1" --up> "1" DroneDTOMapper
+ListDronesFromInventoryController "1" --up> "1" DroneModelDTOMapper
+DroneDTOMapper "1" --> "*" DroneDTO
+DroneModelDTOMapper "1" --> "*" DroneModelDTO
+
+
+
+@enduml

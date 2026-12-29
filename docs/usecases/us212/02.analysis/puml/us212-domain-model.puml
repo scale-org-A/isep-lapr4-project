@@ -1,0 +1,78 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide circle
+hide methods
+
+package "<<aggregate>>" {
+    class SystemUser {
+        ID
+        Name
+        Email
+        Password
+        PhoneNumber
+        ActiveStatus
+        CreatedOn
+    }
+}
+
+package "<<aggregate>>" {
+    class Admin {
+        ID
+        Name
+        Email
+        Password
+    }
+}
+
+package "<<aggregate>>" {
+    enum Role {
+        - Admin
+        - CRMCollaborator
+        - CRMManager
+        - Customer
+        - DroneTech
+    }
+}
+
+package "<<aggregate>>" {
+    class AuditLog {
+        Action
+        Timestamp
+        AdminID
+        UserID
+        PreviousStatus
+        NewStatus
+    }
+}
+
+enum UserStatus {
+    - Active
+    - Disabled
+}
+
+Admin "1" -- "*" SystemUser: manages >
+SystemUser "1" -- "1" Role: has >
+SystemUser "1" -- "1" UserStatus: has >
+Admin "1" -- "*" AuditLog: creates >
+AuditLog "*" -- "1" SystemUser: references >
+
+note right of SystemUser
+  Email must be from
+  showdrone.com domain
+end note
+
+note right of UserStatus
+  Status changes must
+  be audited
+end note
+
+note right of Admin
+  Can enable/disable
+  other users but not
+  themselves
+end note
+
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Drone Model creation
+
+autonumber
+
+actor "Drone Tech" as DT
+participant ":System" as System
+
+activate DT
+
+DT -> System : asks to create a drone model
+activate System
+
+System --> DT: asks to select a programming language
+deactivate System
+
+DT --> System: selects programming language
+activate System
+
+System --> DT : requests data (name, wind behavior)
+deactivate System
+
+DT -> System : inserts data
+activate System
+
+System --> DT : shows an (in)successful message
+deactivate System
+
+@enduml

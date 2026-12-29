@@ -1,0 +1,90 @@
+@startuml
+
+package UI{
+class EditMaintenanceTypeUI{
+    - EditMaintenanceTypeController ctrl
+    + doShow(): boolean
+    + headline(): String
+}
+}
+
+package Controller{
+class EditMaintenanceTypeController {
+    - MaintenanceTypeRepository maintenanceTypeRepository
+    + editAndSaveMaintenanceTypeDescription(maintenanceTypeDTO, description)
+    + editAndSaveMaintenanceTypeUsage(maintenanceTypeDTO, usage)
+    + listMaintenanceType(): List<MaintenanceTypeDTO>
+}
+}
+
+package Repository{
+class RepositoryFactory {
+    + maintenanceTypes(): MaintenanceTypeRepository
+}
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+interface MaintenanceTypeRepository {
+    + findAllMaintenanceTypesWithoutRecords(): List<MaintenanceType>
+    + findMaintenanceTypeByName(maintenanceTypeName): MaintenanceType
+    + save(maintenanceType)
+}
+
+class JpaMaintenanceTypeRepository {
+    + findAllMaintenanceTypesWithoutRecords(): List<MaintenanceType>
+    + findMaintenanceTypeByName(maintenanceTypeName): MaintenanceType
+    + save(maintenanceType)
+}
+
+class InMemoryMaintenanceTypeRepository {
+    + findAllMaintenanceTypesWithoutRecords(): List<MaintenanceType>
+    + findMaintenanceTypeByName(maintenanceTypeName): MaintenanceType
+    + save(maintenanceType)
+}
+}
+
+package Domain{
+class MaintenanceType{
+    - maintenanceTypeName: MaintenanceTypeName
+    - maintenanceTypeDescription: MaintenanceTypeDescription
+    - resetUsageTime: resetUsageTime
+}
+
+class MaintenanceTypeName <<vo>>
+class MaintenanceTypeId <<vo>>
+class MaintenanceTypeDescription <<vo>>
+class ResetUsageTime <<vo>>
+
+class MaintenanceTypeDTO{
+    - maintenanceTypeName: String
+    - maintenanceTypeDescription: String
+    - resetUsageTime: boolean
+}
+
+class MaintenanceTypeMapper{
+    + toDTOList(List<MaintenanceType>): List<MaintenanceTypeDTO>
+    + toDTO(MaintenanceType): MaintenanceTypeDTO
+}
+
+}
+
+EditMaintenanceTypeUI <-- EditMaintenanceTypeController
+EditMaintenanceTypeController "1" --> "1" MaintenanceTypeRepository
+EditMaintenanceTypeController --right> MaintenanceTypeMapper
+PersistenceContext "1" --> "1" RepositoryFactory
+RepositoryFactory "1" --> "*" MaintenanceTypeRepository
+EditMaintenanceTypeController "1" --down> "1" PersistenceContext
+MaintenanceTypeRepository "1" <|.. "1" JpaMaintenanceTypeRepository: implements
+MaintenanceTypeRepository "1" <|.. "1" InMemoryMaintenanceTypeRepository: implements
+
+MaintenanceType *-- MaintenanceTypeId
+MaintenanceType *-- MaintenanceTypeName
+MaintenanceType *-- MaintenanceTypeDescription
+MaintenanceType *-- ResetUsageTime
+
+MaintenanceTypeMapper --> MaintenanceTypeDTO: creates
+MaintenanceTypeMapper --> MaintenanceType: uses
+
+@enduml

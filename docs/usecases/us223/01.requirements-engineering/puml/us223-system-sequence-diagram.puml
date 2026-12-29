@@ -1,0 +1,33 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Edit Customer Representative Success Scenario
+
+autonumber
+
+actor "CRMCollaborator" as CRMC
+participant ":System" as System
+
+activate CRMC
+
+CRMC -> System : asks to edit\n the information of a representative
+activate System
+
+System --> CRMC : requests to select the representative
+deactivate System
+
+CRMC -> System :  selects representative
+activate System
+
+System --> CRMC : requests the data to be changed (email and\n phone number)
+deactivate System
+
+CRMC -> System :  fills in the data
+activate System
+
+System --> CRMC : shows all data and displays operation success
+deactivate System
+
+@enduml

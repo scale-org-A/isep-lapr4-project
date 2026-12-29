@@ -1,0 +1,96 @@
+<%- include('../partials/header') %>
+
+<div class="container mx-auto px-4 py-8">
+  <div class="max-w-3xl mx-auto">
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <h1 class="text-2xl font-bold text-center mb-6">Create Show Request</h1>
+      
+      <form action="/show-requests/create" method="POST" class="space-y-6">
+        <!-- Customer VAT -->
+        <div>
+          <label for="customerVAT" class="form-label">Customer VAT Number</label>
+          <input type="text" id="customerVAT" name="customerVAT" class="form-input" required>
+        </div>
+        
+        <!-- Show Date -->
+        <div>
+          <label for="date" class="form-label">Show Date</label>
+          <input type="date" id="date" name="date" class="form-input" required>
+        </div>
+        
+        <!-- Location -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-medium text-gray-700">Location</h3>
+          
+          <div>
+            <label for="street" class="form-label">Street</label>
+            <input type="text" id="street" name="location[street]" class="form-input" required>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="city" class="form-label">City</label>
+              <input type="text" id="city" name="location[city]" class="form-input" required>
+            </div>
+            
+            <div>
+              <label for="zipCode" class="form-label">Zip Code</label>
+              <input type="text" id="zipCode" name="location[zipCode]" class="form-input" required>
+            </div>
+          </div>
+          
+          <div>
+            <label for="country" class="form-label">Country</label>
+            <input type="text" id="country" name="location[country]" class="form-input" required>
+          </div>
+        </div>
+        
+        <!-- Has Stage -->
+        <div>
+          <label class="form-label">Does the show have a stage?</label>
+          <div class="flex items-center space-x-4 mt-1">
+            <label class="inline-flex items-center">
+              <input type="radio" name="hasStage" value="true" class="h-4 w-4 text-primary border-gray-300 focus:ring-primary">
+              <span class="ml-2">Yes</span>
+            </label>
+            <label class="inline-flex items-center">
+              <input type="radio" name="hasStage" value="false" class="h-4 w-4 text-primary border-gray-300 focus:ring-primary" checked>
+              <span class="ml-2">No</span>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Duration -->
+        <div>
+          <label for="duration" class="form-label">Duration (format: 30m, 1h, 90s)</label>
+          <input type="text" id="duration" name="duration" placeholder="e.g. 30m" class="form-input" required>
+        </div>
+        
+        <!-- Extra Info -->
+        <div>
+          <label for="extraInfo" class="form-label">Extra Information</label>
+          <textarea id="extraInfo" name="extraInfo" rows="3" class="form-input"></textarea>
+        </div>
+        
+        <!-- Description -->
+        <div>
+          <label for="description" class="form-label">Show Description</label>
+          <textarea id="description" name="description" rows="4" class="form-input" required></textarea>
+        </div>
+        
+        <!-- Number of Drones -->
+        <div>
+          <label for="numberOfDrones" class="form-label">Number of Drones</label>
+          <input type="number" id="numberOfDrones" name="numberOfDrones" min="1" class="form-input" required>
+        </div>
+        
+        <!-- Submit Button -->
+        <div class="flex justify-end">
+          <button type="submit" class="btn btn-primary">Create Show Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %> 

@@ -1,0 +1,101 @@
+@startuml
+
+actor DroneTech as dt
+
+participant RemoveDroneFromInventoryUI as ui <<presentation>>
+participant RemoveDroneFromInventoryController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database DroneRepository as repo <<repository>>
+participant DroneDTOMapper as mapper
+participant DroneDTO as dto
+participant Drone as rep <<domain>>
+
+activate dt
+dt --> ui : enter
+activate ui
+    ui --> ctrl : create
+    activate ctrl
+
+    'creation of components
+    ctrl --> mapper: create
+    activate mapper
+    ctrl --> persistence: repositories()
+    activate persistence
+    deactivate ctrl
+    persistence --> factory: create
+    deactivate mapper
+    activate factory
+    persistence --> ctrl: factory
+    deactivate factory
+    activate ctrl
+    deactivate persistence
+
+    ctrl --> factory: droneRepository()
+    activate factory
+    factory --> repo: create
+    activate repo
+    factory --> ctrl: droneRepository
+    deactivate factory
+    ui --> ctrl: listActiveDrones()
+
+    'get the list to show to the dt
+    ctrl --> repo: findAllActiveDrones()
+    note right of repo: contains all the drones that don't have a disable date
+    repo --> ctrl: list with all active drones
+    deactivate repo
+
+    'do the conversion to dto
+            ctrl --> mapper : toDTOlist(dronesList)
+                deactivate ctrl
+                activate mapper
+                    loop for each drone in dronesList
+                        mapper --> dto : DroneDTO = toDTO(dronesList)
+                            activate dto
+                            deactivate dto
+                    end loop
+                    mapper --> ctrl : droneDTOList
+                    activate ctrl
+                deactivate mapper
+                    ctrl --> ui : droneDTOList
+                    deactivate ctrl
+    deactivate ctrl
+
+    '1st interaction of ui and dt
+    ui --> dt: lists all the active drones
+    dt --> ui: selects the drone to remove
+    ui --> dt: asks for reason of removal
+    dt --> ui: provides reason
+
+    ui --> ctrl : removeDroneFromInventory(droneSerialNumber, disableReason, disableDate)
+    activate ctrl
+
+    'reverse the conversion
+    ctrl-->repo: findDronebySerialNumber(droneSerialNumber)
+    activate repo
+
+    repo -->ctrl: drone
+    deactivate repo
+
+    'removing drone...
+    ctrl-->rep: removeDroneFromInventory(disableReason, disableDate)
+    deactivate ctrl
+    activate rep
+
+    rep-->ctrl: disabled customer representative
+    deactivate rep
+    activate ctrl
+
+    ctrl --> repo: saveRemovedDrone(drone)
+    activate repo
+
+    ctrl-->ui: removed drone
+    deactivate repo
+    deactivate ctrl
+
+    ui-->dt: show removed drone
+    deactivate ui
+
+
+    @enduml
+

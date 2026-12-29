@@ -1,0 +1,104 @@
+@startuml
+
+package "Hybrid Drone Simulation System - Sprint C" {
+  
+  package "Parent Process" {
+    [Main Thread] as MainThread
+    [Collision Detection Thread] as CollisionThread
+    [Report Generation Thread] as ReportThread
+    
+    MainThread --> CollisionThread : creates
+    MainThread --> ReportThread : creates
+    CollisionThread --> ReportThread : condition variables
+  }
+  
+  package "Child Processes" {
+    [Drone Process 1] as Drone1
+    [Drone Process 2] as Drone2
+    [Drone Process N] as DroneN
+  }
+  
+  package "Shared Memory Segments" {
+    [LockableReport Array] as SharedReports
+    [Time Sync Semaphores] as TimeSemaphores
+    [Collision Data] as CollisionData
+  }
+  
+  package "Synchronization Mechanisms" {
+    [Mutexes] as Mutexes
+    [Condition Variables] as CondVars
+    [Semaphores] as Semaphores
+  }
+  
+  package "Data Storage" {
+    database "Movement Scripts" as Scripts
+    database "Report Files" as Reports
+    database "Collision Logs" as CollisionLogs
+    database "Configuration Files" as Config
+  }
+  
+  ' Process creation and management
+  MainThread --> Drone1 : fork/exec
+  MainThread --> Drone2 : fork/exec
+  MainThread --> DroneN : fork/exec
+  
+  ' Shared memory communication
+  Drone1 --> SharedReports : updates position
+  Drone2 --> SharedReports : updates position
+  DroneN --> SharedReports : updates position
+  
+  CollisionThread --> SharedReports : monitors positions
+  ReportThread --> SharedReports : reads for reports
+  
+  ' Time synchronization
+  MainThread --> TimeSemaphores : controls progression
+  Drone1 --> TimeSemaphores : waits for time step
+  Drone2 --> TimeSemaphores : waits for time step
+  DroneN --> TimeSemaphores : waits for time step
+  
+  ' Thread synchronization
+  CollisionThread --> Mutexes : protects collision data
+  ReportThread --> Mutexes : protects report data
+  CollisionThread --> CondVars : signals collisions
+  ReportThread --> CondVars : waits for collisions
+  
+  ' Data access
+  Drone1 --> Scripts : reads movement instructions
+  Drone2 --> Scripts : reads movement instructions
+  DroneN --> Scripts : reads movement instructions
+  
+  CollisionThread --> CollisionLogs : writes collision events
+  ReportThread --> Reports : writes simulation reports
+  
+  MainThread --> Config : reads simulation parameters
+  
+  ' Signal communication
+  CollisionThread --> Drone1 : SIGUSR1 (collision)
+  CollisionThread --> Drone2 : SIGUSR1 (collision)
+  CollisionThread --> DroneN : SIGUSR1 (collision)
+  
+  MainThread --> Drone1 : SIGTERM (terminate)
+  MainThread --> Drone2 : SIGTERM (terminate)
+  MainThread --> DroneN : SIGTERM (terminate)
+}
+
+note top of "Parent Process"
+  Multithreaded architecture with
+  dedicated collision detection
+  and report generation threads
+end note
+
+note right of "Shared Memory Segments"
+  mmap() allocated segments
+  for efficient inter-process
+  communication
+end note
+
+note bottom of "Synchronization Mechanisms"
+  Multiple synchronization types:
+  - Semaphores for time steps
+  - Mutexes for data protection
+  - Condition variables for events
+end note
+
+@enduml 

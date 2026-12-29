@@ -1,0 +1,95 @@
+@startuml
+actor "CRM Collaborator" as User
+participant AddFigureToProposalUI as UI <<presentation>>
+
+activate User
+User -> UI : launch "Add Figure to Proposal"
+activate UI
+
+' 1) — Listar propostas disponíveis
+ref over UI : List Show Proposals
+
+alt empty list
+    UI --> User : "[ERROR] No show proposals available."
+    deactivate UI
+    
+else available show proposals
+    UI -> User : display show proposals list
+    User -> UI : choose proposal index
+    activate UI
+    UI -> UI : select chosenProp
+end
+
+' 2) — Listar figuras ativas
+ref over UI : List Active Figures
+
+alt empty list
+    UI --> User : "[ERROR] No figures available."
+    deactivate UI
+    
+    
+else available figures
+    UI -> User : display figs list
+    User -> UI : choose figure index
+    activate UI
+    UI -> UI : select chosenFig
+end
+
+' 3) — Extrair tipos de drone e validar contagem
+ref over UI : Extract Drone Types From a Figure
+
+alt number of drone Types < number of drone Models
+    UI --> User : "[ERROR] Figure must have ≥ drone types than models."
+    deactivate UI
+    
+    
+else
+    UI -> User : display droneTypes list
+end
+
+' 4) — Mapear cada tipo de drone a um modelo e quantidade
+loop for each type in droneTypes
+    User -> UI : choose drone model for “type”
+    activate UI
+    UI -> UI : select drone model
+    UI -> User : ask quantity (0 – max number of drones of the selected drone model in the show proposal)
+    deactivate UI
+    User -> UI : enter qty
+    activate UI
+    UI -> UI : Put in Map DroneType -> Drone Model (type, dm)
+    UI -> UI : Put in Map DroneType -> Quantity (type, qty)
+end
+
+' 5) — Novas validações de mapeamento
+alt not every drone model was mapped
+    UI --> User : "[ERROR] Must map every drone model at least once."
+    
+    
+end
+
+
+UI -> UI : sumPerModel => Map Sum Drone Type Drone Quantities Per Drone Model
+alt exists allocated quantity > capacity of a drone model
+    UI --> User : "[ERROR] Over-allocated"
+    
+end
+
+' 6) — Escolher posição de inserção
+UI -> UI : seq = chosenProp.figureSequence()
+UI -> User : display current sequence
+User -> UI : enter position
+UI -> UI : select pos
+
+' 7) — Chamar controller para adicionar figura
+ref over UI : Add Figure To Show Proposal
+
+
+alt sucesso
+    UI -> User : ">> Figure added successfully!"
+    UI -> User : display updated sequence (mark NEW at pos)
+else erro
+    UI --> User : "[ERROR] " + e.getMessage()
+end
+
+
+@enduml

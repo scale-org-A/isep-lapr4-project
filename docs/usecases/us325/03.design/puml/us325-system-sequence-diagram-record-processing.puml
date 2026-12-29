@@ -1,0 +1,41 @@
+@startuml
+participant ListDroneMaintenanceHistoryDTOService as Service <<application>>
+participant DroneMaintenanceRecord as DomainRecord <<domain>>
+participant DroneMaintenanceType as Type <<domain>>
+participant DroneMaintenanceRecordDTO as RecordDTO <<dto>>
+
+
+-> Service : List<DroneMaintenanceRecord> records
+group Filter Records By Date 
+    loop each record in records
+
+        Service -> DomainRecord : getDroneMaintenanceDate()
+        activate DomainRecord
+        DomainRecord --> Service : LocalDate recordDate
+        deactivate DomainRecord
+
+        alt recordDate ≥ startDate AND recordDate ≤ endDate
+            Service -> DomainRecord : getDroneMaintenanceDescription()
+            activate DomainRecord
+            DomainRecord --> Service : String description
+            deactivate DomainRecord
+
+            Service -> DomainRecord : getMaintenanceType()
+            activate DomainRecord
+            DomainRecord --> Service : MaintenanceType type
+            deactivate DomainRecord
+
+            Service -> Type : getMaintenanceTypeName()
+            activate Type
+            Type --> Service : String maintenanceTypeName
+            deactivate Type
+
+            Service -> RecordDTO : new(recordDate, description, maintenanceTypeName)
+            activate RecordDTO
+            RecordDTO --> Service : dto
+            deactivate RecordDTO
+        end
+    end
+end
+
+@enduml

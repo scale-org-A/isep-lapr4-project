@@ -1,0 +1,32 @@
+@startuml US221-SSD
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Accept/reject proposal
+
+autonumber
+
+actor "Customer" as CRM
+participant ":System" as SYS
+
+activate CRM
+
+CRM -> SYS: Requests to Accept/reject a proposal
+activate SYS
+
+SYS --> CRM: Asks for the show proposal to Accept/reject
+deactivate SYS
+CRM -> SYS: Chooses the show proposal
+
+activate SYS
+
+SYS --> CRM: Asks if the customer wants to accept or reject the proposal
+CRM -> SYS: Chooses an option
+SYS --> CRM: In(successfull) message
+
+
+
+deactivate SYS
+
+@enduml

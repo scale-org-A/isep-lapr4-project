@@ -1,0 +1,74 @@
+@startuml
+
+package Domain {
+    class Drone {
+        +getDroneSerialNumber(): DroneSerialNumber
+        +getUsageTimeUntil(date: LocalDate): UsageTime
+        +getDroneModel(): DroneModel
+    }
+
+    class DroneSerialNumber {
+        +DroneSerialNumber(serial: String)
+    }
+
+    class UsageTime {
+        +totalMinutes(): int
+        +toString(): String
+    }
+
+    class DroneModel {
+        +getMaintenanceThreshold(): int  ' in hours
+    }
+}
+
+package Repository {
+    interface DroneRepository {
+        +findAllActiveDrones(): List<Drone>
+    }
+    
+    interface RepositoryFactory {
+        +drones(): DroneRepository
+    }
+}
+
+package Services {
+    class AuthorizationService {
+        +ensureAuthenticatedUserHasAnyOf(Roles...): void
+    }
+    
+    class PersistenceContext {
+        +repositories(): RepositoryFactory
+    }
+    
+    class ListPreventiveMaintenanceService {
+        - authz: AuthorizationService
+        - repo: DroneRepository
+        + listPreventiveMaintenance(date: LocalDate): List<PreventiveMaintenanceDTO>
+    }
+}
+
+package Controller {
+    class ListPreventiveMaintenanceController {
+        - service: ListPreventiveMaintenanceService
+        + listPreventiveMaintenance(date: LocalDate): List<PreventiveMaintenanceDTO>
+    }
+}
+
+package UI {
+    class ListPreventiveMaintenanceUI {
+        - controller: ListPreventiveMaintenanceController
+        + doShow(): boolean
+        + headline(): String
+    }
+}
+
+' Relationships
+ListPreventiveMaintenanceUI  "1" -- "1" ListPreventiveMaintenanceController : uses >
+ListPreventiveMaintenanceController "1" -- "1" ListPreventiveMaintenanceService : uses >
+ListPreventiveMaintenanceService  "1" -- "1" AuthorizationService       : uses >
+ListPreventiveMaintenanceService  "1" -- "1" PersistenceContext         : uses >
+PersistenceContext             "1" -- "1" RepositoryFactory            : provides >
+RepositoryFactory              "1" -- "1" DroneRepository             : provides >
+ListPreventiveMaintenanceService  ..> DroneRepository               : uses >
+
+@enduml

@@ -1,0 +1,83 @@
+@startuml
+
+actor CRMManager as crm
+
+participant DecommissionFigureUI as ui <<presentation>>
+participant DecommissionFigureController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database FigureRepository as repo <<repository>>
+participant FigureDTOMapper as mapper
+participant FigureDTO as dto
+participant Figure as figure <<domain>> 
+activate crm
+crm --> ui : enter
+activate ui
+    ui --> ctrl : create
+   activate ctrl
+
+    ui --> ctrl : showActiveFigures()
+
+    ctrl-->mapper**: create
+
+    ctrl --> persistence**: repositories()
+   activate persistence
+    persistence --> factory**: create
+    persistence --> ctrl: factory
+    deactivate persistence
+
+    ctrl-->factory: figure()
+    activate factory
+
+    deactivate ctrl
+    factory --> repo**: create
+   factory -->ctrl: figure repository
+
+        deactivate factory
+        activate ctrl
+        ctrl --> repo: findAllActiveFigures()
+        note right: FigureCatalogueStatus == active
+        activate repo
+            repo --> ctrl : activeFigures
+        deactivate repo
+        ctrl --> mapper: toDTO(activeFigures)
+        activate mapper
+        deactivate ctrl
+
+                  loop for each figure in activeFigures
+      mapper --> dto : FigureDTO=toDTO(figure)
+                      activate dto
+                      deactivate dto
+                  end loop
+     mapper -->  ctrl : figureDTOList
+
+     activate ctrl
+              deactivate mapper
+
+      ctrl --> ui : figureDTOList
+           ui --> crm : show active figures
+           crm --> ui:. selects a figure id to decommission
+
+          ui--> ctrl: decommissionFigure(id)
+          ctrl --> repo: findByID(id)
+          activate repo
+          deactivate repo
+          ctrl --> figure: decommissionFigure()
+          activate figure
+
+           note right: FigureCatalogueStatus == decommissioned
+           deactivate figure
+           ctrl --> repo: save(figure)
+           activate repo
+
+
+           ctrl--> ui: (in)successfull message
+
+                                 deactivate repo
+
+
+           deactivate repo
+           ui --> crm: shows a (in)successfull message of the operation
+
+       deactivate ui
+       @enduml

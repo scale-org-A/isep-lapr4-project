@@ -1,0 +1,113 @@
+@startuml us311-domain-model
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Domain Model - US310 Create Show Proposal
+
+' Simplified version of the project domain model focused on Show Proposal creation
+
+package SHOWREQUEST <<Aggregate>> {
+  class ShowRequest <<Aggregate Root>> {
+    + registerShowRequest()
+  }
+  class ShowRequestId <<vo>> <<aggregate identifier>>
+  class ShowRequestDate <<vo>>
+  class ShowPlace <<vo>>
+  class ShowDuration <<vo>>
+  class NumberOfDrones <<vo>>
+  class ShowDescription <<vo>>
+
+  ShowRequest *-- ShowRequestId
+  ShowRequest *-- ShowRequestDate
+  ShowRequest *-- ShowPlace
+  ShowRequest *-- ShowDuration
+  ShowRequest *-- NumberOfDrones
+  ShowRequest *-- ShowDescription
+}
+
+package SHOWPROPOSAL <<Aggregate>> {
+  class ShowProposal <<Aggregate Root>> {
+    + createShowProposal()
+    + generateDescription()
+    + addDrone()
+  }
+  class ShowProposalId <<vo>> <<aggregate identifier>>
+  class ShowTime <<vo>>
+  class DroneSerialNumber <<vo>>
+  class ShowDate <<vo>>
+  class DroneModels
+
+  enum ProposalStatus <<Enum>> {
+    inConstruction
+    Simulated
+    Assessed
+    Pending
+    Accepted
+    Rejected
+  }
+
+  ShowProposal *-- ShowProposalId
+  ShowProposal *-- ShowTime
+  ShowProposal "1" -- "*" DroneSerialNumber
+  ShowProposal *-- ShowDate
+  ShowProposal --up-> "1" ShowRequest
+  ShowProposal *-- ProposalStatus
+  ShowProposal *-- DroneModels
+}
+
+package FIGURE <<Aggregate>> {
+  class Figure <<Aggregate Root>> {
+  }
+  class FigureId <<vo>> <<aggregate identifier>>
+  class FigureDescription <<vo>>
+  class FigureVersion <<vo>>
+  class DSLProgram <<vo>>
+
+  enum FigureCatalogueStatus <<Enum>> {
+    Active
+    Decommissioned
+  }
+
+  Figure *-- FigureId
+  Figure *-- FigureDescription
+  Figure *-- FigureVersion
+  Figure --> DSLProgram
+  Figure *-- FigureCatalogueStatus
+  ShowProposal --up-> "1..*" Figure
+}
+
+package DRONEMODEL <<Aggregate>> {
+  class DroneModel <<Aggregate Root>> {
+  }
+  class DroneModelId <<vo>> <<aggregate identifier>>
+  class DroneModelName <<vo>>
+
+  DroneModel *-- DroneModelId
+  DroneModel *-- DroneModelName
+}
+
+package PROPOSALTEMPLATE <<Aggregate>> {
+  class ProposalTemplate <<Aggregate Root>> {
+  }
+  class TemplateId <<vo>> <<aggregate identifier>>
+  class TemplateName <<vo>>
+  class TemplateContent <<vo>>
+
+  ProposalTemplate *-- TemplateId
+  ProposalTemplate *-- TemplateName
+  ProposalTemplate *-- TemplateContent
+
+  ShowProposal --down-> "1" ProposalTemplate
+}
+
+class CRMCollaborator {
+}
+note right: this class will not be implemented, is just a\n representation of a system user's role
+
+' Adding the missing connection between ShowProposal and DroneModel
+ShowProposal --> "*" DroneModel : uses >
+
+CRMCollaborator --> ShowProposal: generates
+CRMCollaborator --> ShowRequest: submits
+
+@enduml

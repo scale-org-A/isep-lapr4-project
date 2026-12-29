@@ -1,0 +1,30 @@
+@startuml US233-SSD
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Add Figure to the catalogue
+
+autonumber
+
+actor "Show Designer" as DESIGNER
+participant ":System" as SYS
+
+activate DESIGNER
+
+DESIGNER -> SYS: requests to add a new figure to the public catalogue
+activate SYS
+SYS --> DESIGNER: requests data of the new figure(code, keywords, description and category)
+deactivate SYS
+
+DESIGNER -> SYS: enters figure details
+activate SYS
+
+SYS --> SYS: creates a new public figure
+
+SYS --> DESIGNER: shows an (in)successfull message
+
+deactivate SYS
+
+deactivate DESIGNER
+@enduml

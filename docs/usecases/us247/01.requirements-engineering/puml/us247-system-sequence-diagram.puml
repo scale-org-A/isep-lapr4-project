@@ -1,0 +1,17 @@
+@startuml
+actor "Show Designer" as User
+participant ":System" as UI
+
+activate User
+User -> UI : launch "List Figure Categories"
+activate UI
+
+alt no categories
+    UI -> User : display "No figure categories available."
+else categories found
+    UI -> User : display List
+    deactivate UI
+end
+
+deactivate User
+@enduml

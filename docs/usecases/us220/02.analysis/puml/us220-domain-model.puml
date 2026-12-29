@@ -1,0 +1,51 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide circle
+hide methods
+
+class CRMCollaborator {
+    ID
+    Name
+    Email
+    Password
+}
+
+class Customer {
+    VATNumber
+    Name
+    Address
+    CustomerStatus
+}
+
+class CustomerRepresentative {
+    RepresentativeID
+    Name
+    Email
+    Password
+    PhoneNumber
+    Position
+    RepresentativeStatus
+}
+
+enum CustomerStatus {
+    DELETED
+    INFRINGEMENT
+    CREATED
+    REGULAR
+    VIP
+}
+
+enum RepresentativeStatus {
+    Active
+    Disabled
+}
+
+CRMCollaborator "1" -- "*" Customer : registers >
+Customer "1" -- "*" CustomerRepresentative : has >
+CustomerRepresentative "1" -- "1" RepresentativeStatus : has >
+Customer "1" -- "1" CustomerStatus : has >
+
+@enduml

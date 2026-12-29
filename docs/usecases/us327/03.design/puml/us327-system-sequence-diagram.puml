@@ -1,0 +1,36 @@
+@startuml
+actor "Drone Tech" as User
+participant RegisterUsageTimeUI as UI <<presentation>>
+
+activate User
+User -> UI : launch "Register Drone Usage Time"
+activate UI
+
+ref over UI : **(/reference_sds/drones)** List Available (Active) Drones
+
+alt no drones available
+    UI --> User : "No drones in database."
+    deactivate UI
+else drones available
+    UI --> User : show list and "0) Cancel"
+    User -> UI : Select drone number
+    activate UI
+    UI -> UI : extract serial
+end
+
+UI --> User : "Usage time (HH:mm):"
+deactivate UI
+User -> UI : Enter usage
+activate UI
+ref over UI : Register Usage TIme
+
+alt success
+    UI --> User : ">> Usage time recorded successfully!"
+    deactivate UI
+else error
+    UI --> User : ">> [ERROR] " + exception message
+end
+
+
+deactivate User
+@enduml

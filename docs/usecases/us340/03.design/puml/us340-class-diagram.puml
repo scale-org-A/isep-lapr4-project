@@ -1,0 +1,196 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Class Diagram - DSL Plugin Implementation with UI
+
+package "presentation.dsl" {
+    class ValidateDSLUI {
+        - controller: ValidateDSLController
+        + ValidateDSLUI()
+        + doShow(): boolean
+        - validateDSLFromFile(): boolean
+        - processSelectedFile(file: File): boolean
+        - validateDSLFromConsoleInput(): boolean
+        - displayValidationResults(result: DetailedValidationResult): void
+        + headline(): String
+    }
+}
+
+package "shodrone.base.dsl.application.controller" {
+    class ValidateDSLController {
+        - authz: AuthorizationService
+        - service: ValidateDSLService
+        + ValidateDSLController()
+        + validateDSLContent(dslContent: String): DSLValidationResult
+        + validateDSLCode(dslCode: DSLCode): DSLValidationResult
+        + isValidDSL(dslContent: String): boolean
+        + getValidationErrors(dslContent: String): List<String>
+        + getValidationWarnings(dslContent: String): List<String>
+        + getCommandCounts(dslContent: String): Map<String, Integer>
+        + performCompleteValidation(dslContent: String): DetailedValidationResult
+    }
+    
+    class DetailedValidationResult {
+        - valid: boolean
+        - message: String
+        - errors: List<String>
+        - warnings: List<String>
+        - commandCounts: Map<String, Integer>
+        + DetailedValidationResult(boolean, String, List<String>, List<String>, Map<String, Integer>)
+        + isValid(): boolean
+        + getMessage(): String
+        + getErrors(): List<String>
+        + getWarnings(): List<String>
+        + getCommandCounts(): Map<String, Integer>
+        + hasErrors(): boolean
+        + hasWarnings(): boolean
+    }
+}
+
+package "shodrone.base.dsl.application.service" {
+    class ValidateDSLService {
+        - dslValidator: DSLValidator
+        + ValidateDSLService()
+        + validateDSLContent(dslContent: String): DSLValidationResult
+        + validateDSLCode(dslCode: DSLCode): DSLValidationResult
+        + isValidDSL(dslContent: String): boolean
+        + getValidationErrors(dslContent: String): List<String>
+        + getValidationWarnings(dslContent: String): List<String>
+        + getCommandCounts(dslContent: String): Map<String, Integer>
+        + getCommandCountForFigure(dslContent: String, figureName: String): int
+    }
+    
+    class DSLValidationResult {
+        - valid: boolean
+        - message: String
+        + DSLValidationResult(boolean, String)
+        + isValid(): boolean
+        + getMessage(): String
+    }
+}
+
+package "shodrone.base.dsl.application.parser" {
+    interface DSLValidator {
+        + validateDSL(dslContent: String): Object
+        + isValidDSL(dslContent: String): boolean
+        + getCommandCounts(dslContent: String): Map<String, Integer>
+        + getValidationErrors(dslContent: String): List<String>
+        + getValidationWarnings(dslContent: String): List<String>
+        + getCommandCountForFigure(dslContent: String, figureName: String): int
+    }
+}
+
+package "shodrone.base.infrastructure.persistence.grammar" {
+    interface GrammarToolFactory {
+        + proposalTemplateParserService(templateType: String): ProposalDocumentParser
+        + getSupportedTemplateTypes(): Set<String>
+        + getDSLValidator(): DSLValidator
+    }
+    
+    class GrammarContext {
+        - factory: GrammarToolFactory {static}
+        + grammarTools(): GrammarToolFactory {static}
+    }
+}
+
+package "presentation" {
+    class MainMenu {
+        - VALIDATE_DSL_OPTION: int = 7
+        + buildDroneTechMenu(): Menu
+    }
+}
+
+package "javax.swing" {
+    class JFileChooser {
+        + setDialogTitle(title: String): void
+        + setFileSelectionMode(mode: int): void
+        + addChoosableFileFilter(filter: FileFilter): void
+        + showOpenDialog(parent: Component): int
+        + getSelectedFile(): File
+    }
+}
+
+package "shodrone.core.plugins.impl" {
+    class ANTLRGrammarToolsFactory {
+        - parsers: Map<String, ProposalDocumentParser>
+        - dslParser: DSLValidatorParser
+        + ANTLRGrammarToolsFactory()
+        - initializeParsers(): void
+        + proposalTemplateParserService(templateType: String): ProposalDocumentParser
+        + getSupportedTemplateTypes(): Set<String>
+        + getDSLValidator(): DSLValidator
+    }
+}
+
+package "dsl" {
+    class DSLValidatorParser {
+        - visitor: DSLExecutionVisitor
+        + DSLValidatorParser()
+        + validateDSL(dslContent: String): DSLValidationResult
+        + getCommandCounts(dslContent: String): Map<String, Integer>
+        + isValidDSL(dslContent: String): boolean
+        + getCommandCountForFigure(dslContent: String, figureName: String): int
+        + getFigures(dslContent: String): List<Figure>
+        + getValidationErrors(dslContent: String): List<String>
+        + getValidationWarnings(dslContent: String): List<String>
+    }
+    
+    class DSLValidationResult {
+        - isValid: boolean
+        - message: String
+        - context: DSLExecutionContext
+        - commandCounts: Map<String, Integer>
+        + DSLValidationResult(boolean, String, DSLExecutionContext, Map<String, Integer>)
+        + isValid(): boolean
+        + getMessage(): String
+        + getContext(): DSLExecutionContext
+        + getCommandCounts(): Map<String, Integer>
+    }
+}
+
+package "shodrone.base.figure.domain" {
+    class DSLCode {
+        - dsl: String
+        + DSLCode(code: String)
+        + toString(): String
+    }
+    
+    class Figure {
+        - id: Long
+        - figureCode: FigureCode
+        - description: Description
+        - dslCode: DSLCode
+        - status: FigureCatalogueStatus
+        + Figure(...)
+    }
+}
+
+package "eapli.framework" {
+    abstract class AbstractUI {
+        + {abstract} doShow(): boolean
+        + {abstract} headline(): String
+    }
+}
+
+' UI Relationships
+ValidateDSLUI --|> AbstractUI : extends
+ValidateDSLUI --> ValidateDSLController : uses
+ValidateDSLUI --> JFileChooser : creates
+MainMenu --> ValidateDSLUI : creates
+
+' Core Relationships
+ValidateDSLController --> ValidateDSLService : uses
+ValidateDSLController --> DetailedValidationResult : creates
+ValidateDSLService --> DSLValidator : uses
+ValidateDSLService --> DSLValidationResult : creates
+ValidateDSLService --> GrammarContext : uses
+GrammarContext --> GrammarToolFactory : manages
+ANTLRGrammarToolsFactory ..|> GrammarToolFactory : implements
+DSLValidatorParser ..|> DSLValidator : implements
+ANTLRGrammarToolsFactory --> DSLValidatorParser : creates
+ValidateDSLService --> DSLCode : validates
+Figure --> DSLCode : contains
+
+@enduml 

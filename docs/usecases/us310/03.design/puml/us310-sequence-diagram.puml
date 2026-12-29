@@ -1,0 +1,169 @@
+@startuml
+actor "CRM Collaborator" as User
+participant "CreateShowProposalUI" as UI <<presentation>>
+participant "AddShowProposalService" as ProposalService <<service>>
+participant "ListShowRequestController" as ctrlListRequests
+participant "AuthorizationService" as Auth <<service>>
+participant "RepositoryFactory" as Factory <<interface>>
+participant "PersistenceContext" as pcontext <<service>>
+participant "ProposalTemplateService" as TemplateService <<service>>
+database "DroneModelRepository" as repDroneModel <<repository>>
+participant "ShowProposalBuilder" as Builder <<application>>
+database "ShowProposalRepository" as Repository <<repository>>
+
+activate User
+
+User -> UI : Request to create show proposal
+activate UI
+
+UI -> ctrlListRequests : getAvailableShowRequests()
+activate ctrlListRequests
+
+ref over ctrlListRequests : **(/reference_sds/Authorization)** Authorization CRM Collaborator 
+
+
+ctrlListRequests -> ctrlListRequests : findShowRequests()
+activate ctrlListRequests
+
+note right ctrlListRequests : US000
+
+ctrlListRequests --> ctrlListRequests : Return available show requests
+deactivate ctrlListRequests
+
+ctrlListRequests --> UI : Return available show requests
+deactivate ctrlListRequests
+
+UI --> User : Display available show requests
+
+User -> UI : Select show request
+
+UI -> ProposalService : getAvailableTemplates()
+activate ProposalService
+
+ProposalService -> pcontext : repositories()
+activate pcontext
+
+pcontext -> ProposalService : repositories
+deactivate pcontext
+
+ProposalService -> Factory : getShowProposalRepository
+activate Factory
+
+Factory -> ProposalService : showProposalRepository
+deactivate Factory
+
+ProposalService -> pcontext : repositories()
+activate pcontext
+
+pcontext -> ProposalService : repositories
+deactivate pcontext
+
+ProposalService -> Factory : getShowRequestRepository
+activate Factory
+
+Factory -> ProposalService : showRequestRepository
+deactivate Factory
+
+ProposalService -> pcontext : repositories()
+activate pcontext
+
+pcontext -> ProposalService : repositories
+deactivate pcontext
+
+ProposalService -> Factory : getDroneModelRepository
+activate Factory
+
+Factory -> ProposalService : droneModelRepository
+deactivate Factory
+
+ref over ProposalService : **(/reference_sds/Authorization)** Authorization CRM Collaborator 
+
+
+ProposalService -> TemplateService : findActiveTemplates()
+activate TemplateService
+
+TemplateService --> ProposalService : Return available templates
+deactivate TemplateService
+
+ProposalService --> UI : Return available templates
+deactivate ProposalService
+
+UI --> User : Display available templates
+
+User -> UI : Select template
+
+UI -> ProposalService : getAvailableDroneModels()
+activate ProposalService
+
+ProposalService -> repDroneModel : findAllAvailable()
+activate repDroneModel
+
+repDroneModel -> ProposalService : droneModels
+deactivate repDroneModel
+
+ProposalService -> UI : droneModels
+deactivate ProposalService
+
+UI -> User: Display available drone models with inventory quantities
+
+User -> UI : Select multiple drone models with quantities and provide description
+
+note right User : User can select multiple\ndrone models and specify\nquantities for each model\nusing DroneModels value object
+
+UI -> ProposalService : createShowProposal(requestId, templateId, droneModelQuantityMap, description)
+activate ProposalService
+
+ProposalService -> ProposalService : findShowRequestById(requestId)
+activate ProposalService
+
+ProposalService --> ProposalService : Return show request
+deactivate ProposalService
+
+ProposalService -> TemplateService : findTemplateById(templateId)
+activate TemplateService
+
+TemplateService --> ProposalService : Return template
+deactivate TemplateService
+
+ProposalService -> ProposalService : validateDroneModelInventory(droneModelQuantityMap)
+activate ProposalService
+
+note right ProposalService : Validate that requested quantities\ndon't exceed available inventory\nusing DroneModels validation
+
+ProposalService --> ProposalService : Validation successful
+deactivate ProposalService
+
+ProposalService -> ProposalService : createShowProposal(showRequest, template, droneModelQuantityMap, description)
+activate ProposalService
+
+ProposalService -> Builder : new ShowProposalBuilder()
+activate Builder
+
+ProposalService -> Builder : withDroneModels(droneModelQuantityMap)
+ProposalService -> Builder : withShowRequest(showRequest)
+ProposalService -> Builder : withTemplate(template)
+ProposalService -> Builder : withDescription(description)
+ProposalService -> Builder : withCreationDate(currentDate)
+ProposalService -> Builder : withStatus(Draft)
+ProposalService -> Builder : withCreator(currentUser)
+
+ProposalService -> Builder : build()
+Builder --> ProposalService : Return built ShowProposal with DroneModels
+deactivate Builder
+
+ProposalService -> Repository : save(showProposal)
+activate Repository
+
+Repository --> ProposalService : Proposal saved
+deactivate Repository
+
+ProposalService --> ProposalService : Return created proposal
+deactivate ProposalService
+
+ProposalService --> UI : Proposal creation successful
+deactivate ProposalService
+
+UI --> User : Display success message with proposal details including selected drone models
+deactivate UI
+deactivate User
+@enduml

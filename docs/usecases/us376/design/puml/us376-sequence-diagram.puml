@@ -1,0 +1,80 @@
+@startuml
+
+actor DroneTech  as crm
+
+participant UI as ui <<presentation>>
+participant TestShowProposalController as ctrl <<application>>
+participant TestShowProposalService as service <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database ShowProposalRepository as repo <<repository>>
+participant JavaSocket as socket <<application>>
+participant ShowProposal as proposal <<domain>>
+
+
+activate crm
+crm -> ui : enter
+activate ui
+    ui -> ctrl : create
+    ui -> ctrl : getShowProposalsNotTested()
+    activate ctrl
+   ctrl -> service **: create
+   ctrl -> service: getShowProposalsNotTested()
+   deactivate ctrl
+    activate service
+    service -> socket**: create
+    service -> persistence**: repositories()
+   activate persistence
+    persistence -> factory**: create
+    persistence --> service: factory
+    deactivate persistence
+
+    service->factory: showproposals()
+    activate factory
+deactivate service
+    factory -> repo**: create
+   factory -->service: show proposal repository
+            deactivate factory
+            activate service
+            service -> repo: findNotTested()
+            activate repo
+        repo--> service: show proposals not tested
+            deactivate repo
+            service --> ctrl: show proposals not tested
+                        deactivate service
+
+            activate ctrl
+                        ctrl --> ui: show proposals not tested
+                        deactivate ctrl
+                 ui --> crm: displays show proposals and asks to choose one and the file to test
+crm ->ui: upload file and chooses a proposal
+ui-> ctrl:testShowProposal (textFile)
+activate ctrl
+ctrl -> service: testShowProposal (textFile)
+activate service
+deactivate ctrl
+service-> socket:sendSimulationFile(textFile)
+note right: it is established a connection with c application that will\n run the simulation with the input file and return a report
+activate socket
+socket --> service: boolean
+deactivate socket
+service --> ctrl:boolean
+activate ctrl
+alt boolean=true
+ctrl -> service: acceptTest(showProposal)
+service -> proposal: acceptTest()
+end
+alt boolean=false
+ctrl -> service: rejectTest(showProposal)
+service -> proposal: rejectTest()
+end
+deactivate service
+activate ctrl
+
+ctrl -->ui : boolean
+deactivate ctrl
+
+             ui --> crm: sends an in(successfull) message
+
+       deactivate ui
+       @enduml

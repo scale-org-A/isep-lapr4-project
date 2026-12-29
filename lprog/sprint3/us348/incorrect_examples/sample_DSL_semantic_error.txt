@@ -1,0 +1,39 @@
+DSL version 1.1.23;
+
+DroneType droneTypeA;
+
+Position aPos = (0,0,-50);  // Invalid negative altitude
+Position anotherPos = (0, 10, 0);
+Position zAxis = (2,2,2);  // Not a valid axis vector (should be normalized)
+
+Velocity aVelocity = -5.1;  // Negative velocity
+Velocity rotVelocity = 3*PI;  // Unreasonably high rotation velocity
+
+Distance aLenght = -20;  // Negative distance
+
+Line aLine(aPos, aLenght, droneTypeB);  // Using undefined drone type
+Rectangle aRectangle(anotherPos, aLenght, aLenght, droneTypeA);
+
+before
+	aLine.lightsOn(PURPLE);  // Invalid color
+	aLine.move((0, 0, 1),30, undefinedVelocity);  // Using undefined velocity
+	aRectangle.lightsOn(GREEN);
+	aRectangle.move((0, 0, 1),40, aVelocity);
+endbefore
+
+group
+	aCircle.rotate(aPos, zAxis, 2*PI, rotVelocity);  // Using undefined object
+	aRectangle.rotate(aPos, zAxis, -2*PI, rotVelocity);
+endgroup
+
+pause(-10);  // Negative pause time
+
+aLine.lightsOn(RED);
+aRectangle.lightsOn(RED);
+
+after
+	aLine.move((0, 0, -1),30, aVelocity);
+	aRectangle.movePos(nonExistentPosition, aVelocity);  // Using undefined position
+	aLine.lightsOff;
+	aRectangle.lightsOff;
+endafter

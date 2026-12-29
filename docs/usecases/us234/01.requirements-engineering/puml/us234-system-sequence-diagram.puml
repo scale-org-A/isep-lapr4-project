@@ -1,0 +1,28 @@
+@startuml US212-SSD
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Decommission Figure
+
+autonumber
+
+actor "CRM Manager" as CRM
+participant ":System" as SYS
+
+activate CRM
+
+CRM -> SYS: asks to decommission a figure in the catalogue
+activate SYS
+
+SYS --> CRM: displays all the figures
+
+CRM -> SYS: chooses one figure to be decommissioned
+
+SYS --> CRM: displays an (in)successfull message
+deactivate SYS
+
+
+
+deactivate CRM
+@enduml

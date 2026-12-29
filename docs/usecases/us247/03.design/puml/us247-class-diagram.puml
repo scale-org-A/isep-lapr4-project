@@ -1,0 +1,84 @@
+@startuml
+
+package UI {
+    interface AbstractListUI {
+    }
+
+    class ListFigureCategoryUI {
+        - ctrl: ListFigureCategoryController
+        + elements(): Iterable<FigureCategoryDTO>
+        + headline(): String
+    }
+}
+
+package Controller {
+    class ListFigureCategoryController {
+        - svc: ListFigureCategoryDTOService
+        + listFigureCategoryDTOs(): Iterable<FigureCategoryDTO>
+    }
+}
+
+package Services {
+    class AuthorizationService {
+        + ensureAuthenticatedUserHasAnyOf(roles: Roles...)
+    }
+    class PersistenceContext {
+        - theFactory: RepositoryFactory
+        + repositories(): RepositoryFactory
+    }
+    class ListFigureCategoryDTOService {
+        - authz: AuthorizationService
+        - repo: FigureCategoryRepository
+        + allFigureCategories(): Iterable<FigureCategoryDTO>
+        + activeFigureCategories(): Iterable<FigureCategoryDTO>
+        - toDTO(cats: Iterable<FigureCategory>): Iterable<FigureCategoryDTO>
+    }
+}
+
+package Repository {
+    interface RepositoryFactory {
+        + categories(): FigureCategoryRepository
+    }
+    class JpaRepositoryFactory {
+        + categories(): FigureCategoryRepository
+    }
+    interface FigureCategoryRepository {
+        + findAll(): Iterable<FigureCategory>
+        + activeCategories(): Iterable<FigureCategory>
+    }
+    class JpaFigureCategoryRepository {
+        + findAll(): Iterable<FigureCategory>
+        + activeCategories(): Iterable<FigureCategory>
+    }
+}
+
+package Domain {
+    class FigureCategory {
+        - name: FigureCategoryName
+        - description: String
+        + toDTO(): FigureCategoryDTO
+    }
+    enum Roles {
+        SHOW_DESIGNER
+        POWER_USER
+    }
+}
+
+' Relationships
+ListFigureCategoryUI "1" -up-> "1" AbstractListUI            : implements
+ListFigureCategoryUI "1" --> "1" ListFigureCategoryController : has
+
+ListFigureCategoryController "1" --> "1" ListFigureCategoryDTOService : uses
+
+ListFigureCategoryDTOService "1" --> "1" PersistenceContext       : uses
+ListFigureCategoryDTOService "1" --> "1" AuthorizationService     : uses
+
+PersistenceContext "1" --> "1" RepositoryFactory              : creates
+
+JpaRepositoryFactory "1" -up-> "1" RepositoryFactory          : implements
+JpaRepositoryFactory "1" --> "1" JpaFigureCategoryRepository   : creates
+
+JpaFigureCategoryRepository "1" -up-> "1" FigureCategoryRepository : implements
+JpaFigureCategoryRepository "1" --> "*" FigureCategory         : loads
+
+@enduml

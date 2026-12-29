@@ -1,0 +1,63 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide circle
+hide methods
+
+class SystemUser {
+    ID
+    Name
+    Email
+    Password
+    ActiveStatus
+    PhoneNumber
+    CreatedOn
+}
+
+class Admin {
+    ID
+    Name
+    Email
+    Password
+}
+
+enum Role {
+    - Admin
+    - CRMCollaborator
+    - CRMManager
+    - Customer
+    - DroneTech
+}
+
+class Session {
+    Token
+    UserID
+    CreatedOn
+    ExpiresOn
+}
+
+class PasswordPolicy {
+    MinLength
+    RequireSpecialChars
+    RequireNumbers
+    RequireUpperCase
+}
+
+Admin "1" -- "*" SystemUser: registers
+SystemUser "1" -- "*" Role: has
+SystemUser "1" -- "*" Session: maintains
+PasswordPolicy "1" -- "*" SystemUser: validates
+
+note right of SystemUser
+  Email must be from
+  showdrone.com domain
+end note
+
+note right of PasswordPolicy
+  Enforces password
+  security requirements
+end note
+
+@enduml

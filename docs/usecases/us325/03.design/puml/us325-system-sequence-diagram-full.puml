@@ -1,0 +1,40 @@
+@startuml
+actor "Drone Tech" as User
+participant ListDroneMaintenanceHistoryUI as UI <<presentation>>
+participant DroneMaintenanceRecordDTOPrinter as Printer <<presentation>>
+
+activate User
+User -> UI : launch "List Maintenance History"
+activate UI
+
+ref over UI : **(/reference_sds/drones)** List Available (Active) Drones   
+
+
+alt no drones available
+        UI --> User : "No drones available in the database."
+    else drones available
+        UI --> User : show list and "0) Cancel"
+        User -> UI : Select Drone, Specify Start Date and End Date 
+    end
+
+
+ref over UI : List Maintenance History of the Chosen Drone\nBetween Two Dates
+
+alt no records
+    UI -> User : "No maintenance records found."
+else records found
+    UI -> Printer : elementPrinter()
+    activate Printer
+    Printer --> UI : Visitor<DroneMaintenanceRecordDTO>
+    deactivate Printer
+
+    loop each dto in dtos
+        UI -> Printer : visit(dto)
+        activate Printer
+        Printer --> User : print(dto.date, dto.description, dto.maintenanceType)
+        deactivate Printer
+    end
+end
+deactivate UI
+deactivate User
+@enduml

@@ -1,0 +1,57 @@
+@startuml
+
+package Domain {
+    class ShowProposal {
+        +id: String
+        +creationDate: Date
+        +status: ProposalStatus
+        +totalDrones: Integer
+        +description: String
+        +droneModel: DroneModel
+        +getStatus(): ProposalStatus
+        +updateStatus(ProposalStatus): void
+    }
+    
+    enum ProposalStatus {
+        DRAFT
+        SENT
+        ACCEPTED
+        REJECTED
+    }
+}
+
+package Repository {
+    interface ShowProposalRepository {
+        +save(ShowProposal): ShowProposal
+        +findById(String): Optional<ShowProposal>
+        +findByShowRequestId(String): List<ShowProposal>
+    }
+
+    interface RepositoryFactory {
+        +getShowProposalRepository(): ShowProposalRepository
+    }
+}
+
+package Controller {
+    class CRMAcceptShowProposalController {
+        -authService: AuthorizationService
+        +crmAcceptProposal(): boolean
+    }
+}
+
+package UI {
+    class CRMAcceptShowProposalUI {
+        -ctrl: CRMAcceptShowProposalController
+        +execute(): boolean
+    }
+}
+
+CRMAcceptShowProposalUI "1" -- "1" CRMAcceptShowProposalController : uses >
+CRMAcceptShowProposalController "1" -- "1" AuthorizationService : uses >
+CRMAcceptShowProposalController "1" -- "1" PersistenceContext : uses >
+
+PersistenceContext "1" -- "1" RepositoryFactory : provides >
+RepositoryFactory "1" -- "1" ShowProposalRepository : provides >
+ShowProposalRepository "1" -- "*" ShowProposal
+
+@enduml

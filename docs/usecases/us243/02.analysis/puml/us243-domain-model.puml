@@ -1,0 +1,67 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+skinparam class {
+    BackgroundColor<<Entity>> Moccasin
+    BackgroundColor<<value object>> Azure
+    BackgroundColor<<Event>> MediumAquaMarine
+    BackgroundColor<<Service>> MistyRose
+    ArrowColor DarkSlateGrey
+}
+
+skinparam package {
+    BackgroundColor Azure
+    packageLayout grid
+    packageColumn 2
+}
+
+package DRONE <<Aggregate>> {
+  class Drone <<Aggregate Root>> {
+    + addToInventory()
+    + removeFromInventory()
+    + listInventoryDrones()
+  }
+  class DroneSerialNumber <<vo>> <<aggregate identifier>>
+  class AcquisitionDate <<vo>>
+  class DisableDate <<vo>>
+  class DisableReason <<vo>>
+
+  enum DroneStatus <<Enum>> {
+    Available
+    Unavailable
+    UnderMaintenance
+  }
+
+  Drone *-- DroneSerialNumber
+  Drone *-- AcquisitionDate
+  Drone *-- DisableDate
+  Drone *-- DroneStatus
+  Drone *-- DisableReason
+}
+
+package DRONEMODEL <<Aggregate>> {
+  class DroneModel <<Aggregate Root>> {
+    + createDroneModel()
+    + specifyProgrammingLanguage()
+  }
+  class DroneModelId <<vo>> <<aggregate identifier>>
+  class DroneModelName <<vo>>
+  class DroneWindBehavior <<vo>>
+  DroneModel *-- DroneModelId
+  DroneModel *-- DroneModelName
+  DroneModel *-- DroneWindBehavior
+}
+
+package DRONETECH <<Aggregate>> {
+  class DroneTech <<Aggregate Root>> {
+  }
+}
+
+DroneTech --> Drone : lists
+Drone --> DroneModel: has
+
+
+@enduml

@@ -1,0 +1,67 @@
+@startuml
+actor Admin
+participant ListUsersUI as UI <<presentation>>
+participant ListUsersController as Controller <<application>>
+participant AuthorizationService as Auth <<service>>
+participant UserManagementService as UMS <<service>>
+database UserRepository as UR <<repository>>
+
+participant UserSession as US <<domain>>
+participant SystemUser as SU <<domain>>
+
+== Authentication & Authorization ==
+
+activate Admin
+
+Admin --> UI : Ask to show all SystemUsers
+activate UI
+
+UI --> Auth : ensureAuthenticatedUserHasAnyOf(ADMIN_ROLE)
+activate Auth
+
+Auth --> US : Verifies session permissions
+activate US
+
+US --> Auth : Permission granted/denied
+deactivate US
+
+Auth --> UI : Authorized / Exception
+deactivate Auth
+
+
+par Active Users
+    UI --> Controller : allUsers()
+    activate Controller
+
+    Controller --> UMS : allUsers()
+    activate UMS
+
+    UMS --> UR : findAll()
+    activate UR
+
+
+
+    UR --> UMS : List<SystemUser>
+    deactivate UR
+
+    UMS --> Controller : List<SystemUser>
+    deactivate UMS
+
+    Controller --> UI : activeUsersList
+    deactivate Controller
+
+== Display Users with Different UI Treatments ==
+
+UI --> UI : showSystemUserList(activeUsersList, "Deactivate")
+activate UI
+deactivate UI
+
+UI --> UI : showSystemUserList(deactivatedUsersList, "Activate")
+activate UI
+deactivate UI
+
+
+UI --> Admin : Display both user lists with visual distinction
+deactivate UI
+deactivate Admin
+@enduml

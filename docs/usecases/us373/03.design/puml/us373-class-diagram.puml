@@ -1,0 +1,365 @@
+@startuml
+
+package "CAPP REST Layer" {
+    class ShowInfoResource {
+        -showInfoService: ShowInfoService
+        +getShowInfo(String): ResponseEntity<ShowProposalDTO>
+        +health(): ResponseEntity<String>
+    }
+    
+    class VideoResource {
+        -resourceLoader: ResourceLoader
+        -VIDEO_BASE_PATH: String {static}
+        -CHUNK_SIZE: long {static}
+        +serveVideo(String, String): ResponseEntity<Resource>
+        +getVideoBaseUrl(): ResponseEntity<String>
+        +healthCheck(): ResponseEntity<String>
+        +listVideos(): ResponseEntity<String>
+        -handleRangeRequest(Path, String, long): ResponseEntity<Resource>
+    }
+}
+
+package "CAPP Service Layer" {
+    class ShowInfoService {
+        -showProposalRepository: ShowProposalRepository
+        -authService: AuthorizationService
+        -customerRepresentativeRepository: CustomerRepresentativeRepository
+        -customerRepository: CustomerRepository
+        -showRequestRepository: ShowRequestRepository
+        -showProposalMapper: ShowProposalMapper
+        +getShowInfo(String): Optional<ShowProposalDTO>
+        +hasAccessToProposal(String): boolean
+    }
+    
+    class ShowProposalMapper {
+        -videoService: VideoService
+        +toDto(ShowProposal): ShowProposalDTO
+        +listTolistDTO(List<ShowProposal>): List<ShowProposalDTO>
+        -buildDroneSpecifications(DroneModel): String
+    }
+    
+    class VideoService {
+        -VIDEO_BASE_PATH: String {static}
+        +getVideoStreamingUrl(String): String
+        +getVideoFilePath(String): String
+        +ensureVideoDirectoryExists(): boolean
+        +getVideoBasePath(): String
+        -extractFilename(String): String
+        -isValidVideoFile(String): boolean
+        -videoFileExists(String): boolean
+    }
+}
+
+package "CAPP DTO Layer" {
+    class ShowProposalDTO {
+        -id: String
+        -requestId: String
+        -templateId: String
+        -description: String
+        -creationDate: String
+        -status: String
+        -creatorId: String
+        -videoPath: String
+        -videoDescription: String
+        -droneModels: List<DroneModelInfoDTO>
+        -totalDrones: int
+        -figures: List<FigureInfoDTO>
+        -insurance: InsuranceInfoDTO
+        -template: TemplateInfoDTO
+        -showRequest: ShowRequestInfoDTO
+    }
+    
+    class DroneModelInfoDTO {
+        -id: String
+        -name: String
+        -quantity: int
+        -specifications: String
+    }
+    
+    class FigureInfoDTO {
+        -id: String
+        -code: String
+        -name: String
+        -description: String
+        -duration: int
+        -position: int
+    }
+    
+    class ShowRequestInfoDTO {
+        -id: String
+        -showDate: String
+        -location: String
+        -duration: String
+        -customerName: String
+    }
+    
+    class InsuranceInfoDTO {
+        -amount: double
+        -currency: String
+    }
+    
+    class TemplateInfoDTO {
+        -id: String
+        -name: String
+        -content: String
+    }
+}
+
+package "EAPLI Domain Layer" {
+    class ShowProposal {
+        -id: ShowProposalId
+        -showRequest: ShowRequest
+        -template: ProposalTemplate
+        -droneModels: DroneModels
+        -description: Description
+        -creationDate: LocalDate
+        -status: ShowProposalStatus
+        -creator: SystemUser
+        -videoPath: String
+        -videoDescription: String
+        -insurance: Insurance
+        -figureSequence: List<FigureSP>
+        +getId(): ShowProposalId
+        +getShowRequest(): ShowRequest
+        +getTemplate(): ProposalTemplate
+        +getDroneModels(): DroneModels
+        +figureSequence(): List<FigureSP>
+        +hasVideo(): boolean
+    }
+    
+    class ShowProposalId {
+        -id: String
+        +toString(): String
+        +getValue(): String
+    }
+    
+    enum ShowProposalStatus {
+        DRAFT
+        SENT
+        PENDING
+        ACCEPTEDBYCUSTOMER
+        REJECTED
+        SCHEDULED
+    }
+    
+    class ShowRequest {
+        -id: ShowRequestId
+        -customer: Customer
+        -date: LocalDate
+        -place: String
+        -duration: String
+        +identity(): ShowRequestId
+        +getCustomer(): Customer
+        +getDate(): LocalDate
+        +getPlace(): String
+        +getDuration(): String
+    }
+    
+    class Customer {
+        -id: CustomerId
+        -customerName: String
+        +getId(): CustomerId
+        +getCustomerName(): String
+    }
+    
+    class CustomerRepresentative {
+        -customer: Customer
+        -email: EmailAddress
+        +getCustomer(): Customer
+        +getEmail(): EmailAddress
+    }
+    
+    class ProposalTemplate {
+        -id: TemplateId
+        -name: String
+        -content: String
+        +identity(): TemplateId
+        +getName(): String
+        +getContent(): String
+    }
+    
+    class DroneModels {
+        -droneModels: Map<DroneModel, Integer>
+        +getDroneModels(): Map<DroneModel, Integer>
+        +getTotalQuantity(): int
+    }
+    
+    class DroneModel {
+        -id: DroneModelId
+        -droneModelName: String
+        +identity(): DroneModelId
+        +getDroneModelName(): String
+    }
+    
+    class FigureSP {
+        -figure: Figure
+        -position: int
+        +getFigure(): Figure
+        +getPosition(): int
+    }
+    
+    class Figure {
+        -id: FigureId
+        -figureCode: FigureCode
+        -category: FigureCategory
+        -description: Description
+        +identity(): FigureId
+        +getFigureCode(): FigureCode
+        +getCategory(): FigureCategory
+        +getDescription(): Description
+    }
+    
+    class SystemUser {
+        -email: EmailAddress
+        +email(): EmailAddress
+    }
+}
+
+package "Spring Framework" {
+    interface ResourceLoader {
+        +getResource(String): Resource
+    }
+    
+    interface Resource {
+        +exists(): boolean
+        +isReadable(): boolean
+        +contentLength(): long
+        +getInputStream(): InputStream
+    }
+    
+    class InputStreamResource {
+        +InputStreamResource(InputStream)
+    }
+    
+    class ServletUriComponentsBuilder {
+        +fromCurrentContextPath(): UriComponentsBuilder {static}
+    }
+}
+
+package "EAPLI Framework" {
+    class AuthorizationService {
+        +session(): Optional<UserSession>
+    }
+    
+    class UserSession {
+        +authenticatedUser(): SystemUser
+    }
+    
+    class AuthzRegistry {
+        +authorizationService(): AuthorizationService
+    }
+    
+    class PersistenceContext {
+        +repositories(): RepositoryFactory
+    }
+    
+    interface RepositoryFactory {
+        +showProposals(): ShowProposalRepository
+        +customerRepresentatives(): CustomerRepresentativeRepository
+        +customers(): CustomerRepository
+        +showRequest(): ShowRequestRepository
+    }
+}
+
+package "EAPLI Repository Layer" {
+    interface ShowProposalRepository {
+        +findById(ShowProposalId): Optional<ShowProposal>
+        +findAll(): Iterable<ShowProposal>
+        +findByShowRequest(ShowRequestId): Iterable<ShowProposal>
+        +save(ShowProposal): ShowProposal
+    }
+    
+    interface CustomerRepresentativeRepository {
+        +findByEmail(EmailAddress): CustomerRepresentative
+    }
+    
+    interface CustomerRepository {
+        +findById(CustomerId): Optional<Customer>
+    }
+    
+    interface ShowRequestRepository {
+        +findByCustomer(CustomerId): Iterable<ShowRequest>
+    }
+}
+
+' REST Layer Relationships
+ShowInfoResource "1" --> "1" ShowInfoService : uses
+
+' Service Layer Relationships
+ShowInfoService "1" --> "1" ShowProposalMapper : uses
+ShowInfoService "1" --> "1" AuthzRegistry : uses
+ShowInfoService "1" --> "1" PersistenceContext : uses
+ShowProposalMapper "1" --> "1" VideoService : uses
+VideoResource "1" --> "1" ResourceLoader : uses
+VideoResource ..> InputStreamResource : creates
+VideoService ..> ServletUriComponentsBuilder : uses
+
+
+' DTO Relationships
+ShowProposalDTO "1" *-- "*" DroneModelInfoDTO : contains
+ShowProposalDTO "1" *-- "*" FigureInfoDTO : contains
+ShowProposalDTO "1" *-- "0..1" ShowRequestInfoDTO : contains
+ShowProposalDTO "1" *-- "0..1" InsuranceInfoDTO : contains
+ShowProposalDTO "1" *-- "0..1" TemplateInfoDTO : contains
+
+' Domain Relationships
+ShowProposal "1" --> "1" ShowProposalId : has
+ShowProposal "1" --> "1" ShowRequest : references
+ShowProposal "1" --> "1" ProposalTemplate : uses
+ShowProposal "1" --> "1" DroneModels : contains
+ShowProposal "1" --> "*" FigureSP : contains
+ShowProposal "1" --> "1" SystemUser : createdBy
+ShowRequest "1" --> "1" Customer : belongsTo
+Customer "1" <-- "*" CustomerRepresentative : represents
+DroneModels "1" *-- "*" DroneModel : contains
+FigureSP "1" --> "1" Figure : references
+
+' Framework Relationships
+AuthzRegistry "1" --> "1" AuthorizationService : provides
+AuthorizationService "1" --> "0..1" UserSession : manages
+PersistenceContext "1" --> "1" RepositoryFactory : provides
+RepositoryFactory "1" --> "1" ShowProposalRepository : creates
+RepositoryFactory "1" --> "1" CustomerRepresentativeRepository : creates
+RepositoryFactory "1" --> "1" CustomerRepository : creates
+RepositoryFactory "1" --> "1" ShowRequestRepository : creates
+
+' Mapping Relationships
+ShowProposalMapper ..> ShowProposal : maps from
+ShowProposalMapper ..> ShowProposalDTO : maps to
+
+note top of ShowInfoService
+**Key Implementation Details:**
+- Uses EAPLI framework repositories
+- Enforces access control at service level
+- Handles transaction management manually
+- ID format: sp.getId().toString()
+- Comprehensive DTO mapping
+end note
+
+note top of ShowProposalDTO
+**Enhanced DTO for US373:**
+- Complete show information
+- Technical specifications
+- Video streaming support
+- Nested DTOs for complex data
+end note
+
+note top of VideoResource
+**Video Streaming Features:**
+- HTTP range request support
+- Security validation (no path traversal)
+- Multiple video format support
+- Streaming URL generation
+- File existence validation
+end note
+
+note top of VideoService
+**Video Service Features:**
+- Streaming URL construction
+- File path validation
+- Video format verification
+- Directory management
+- Integration with VideoResource
+end note
+
+@enduml

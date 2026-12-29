@@ -1,0 +1,107 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+skinparam class {
+    BackgroundColor<<Entity>> Moccasin
+    BackgroundColor<<value object>> Azure
+    BackgroundColor<<Event>> MediumAquaMarine
+    BackgroundColor<<Service>> MistyRose
+    ArrowColor DarkSlateGrey
+}
+
+skinparam package {
+    BackgroundColor Azure
+    packageLayout grid
+    packageColumn 2
+}
+package SystemUser <<Aggregate>> {
+
+class SystemUser{
+    ID
+    Name
+    Email
+    Password
+    Role
+}
+}
+package CRMCollaborator <<Aggregate>> {
+
+class CRMCollaborator{
+}
+}
+package FIGURE <<Aggregate>> {
+  class Figure <<Aggregate Root>> {
+    + decommissionFigure()
+
+  }
+  class FigureId <<vo>> <<aggregate identifier>>
+  class FigureDescription <<vo>>
+  class FigureVersion <<vo>>
+  class DSLProgram <<vo>>
+  class Keyword <<vo>>
+  class CreationDate <<vo>>
+  class LastStatusChangeDate <<vo>>
+
+  enum FigureCatalogueStatus <<Enum>> {
+    Active
+    Decommissioned
+  }
+
+  class ExclusivityClause <<vo>>
+  note right of ExclusivityClause
+    a figure may or may not have an exclusivity clause\n
+    if it doesn't have, then it is a public figure
+  end note
+
+  class ExclusivityDate <<vo>>
+
+  Figure *-- FigureId
+  Figure *-- FigureDescription
+  Figure *-- FigureVersion
+  Figure --> DSLProgram
+  Figure *-- FigureCatalogueStatus
+  Figure *--up- CreationDate
+  Figure *--up- LastStatusChangeDate
+  Figure --> ExclusivityClause
+  Figure "1" -- "*" Keyword
+  ExclusivityClause *-- ExclusivityDate
+}
+
+package SHOWDESIGNER <<Aggregate>> {
+  class ShowDesigner <<Aggregate Root>> {
+    + register()
+    + updateProfile()
+  }
+}
+
+package FIGURECATEGORY {
+class FigureCategory <<Aggregate Root>> {
+    + createCategory()
+    + updateCategory()
+  }
+  class CategoryId <<vo>> <<aggregate identifier>>
+  class CategoryName <<vo>>
+  class CategoryDescription <<vo>>
+
+  }
+
+  FigureCategory *-- CategoryId
+  FigureCategory *-- CategoryName
+  FigureCategory *-- CategoryDescription
+  Figure --down-> FigureCategory
+
+
+
+
+CRMCollaborator "*" --up-> "1" SystemUser
+CRMCollaborator "1" --down-> "*" Figure: lists
+ShowDesigner "1" --down-> "*" Figure : Creates
+
+
+@enduml
+
+
+

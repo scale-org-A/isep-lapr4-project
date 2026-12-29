@@ -1,0 +1,38 @@
+@startuml US220 - System Sequence Diagram
+
+' Style
+skinparam sequence {
+    ArrowColor black
+    ActorBorderColor black
+    LifeLineBorderColor black
+    ParticipantBorderColor black
+    ParticipantBackgroundColor white
+}
+
+' Actors and Participants
+actor "CRM Collaborator" as collaborator
+participant ":System" as system
+
+' Sequence
+== Register Customer ==
+activate collaborator
+
+collaborator -> system: registerCustomer(vatNumber, name, address, status)
+activate system
+
+alt valid data
+    system -> system: validateCustomerData()
+    system -> system: createCustomer()
+    system -> system: createCustomerRepresentative()
+    system --> collaborator: customerRegistrationSuccessful()
+
+else invalid data
+
+    system -> system: validateCustomerData()
+    system --> collaborator: customerRegistrationFailed(errorMessage)
+    deactivate system
+end
+
+deactivate system
+
+@enduml

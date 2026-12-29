@@ -1,0 +1,146 @@
+@startuml
+
+package Domain{
+    class SystemUser{
+                 +version Long
+                 +username Username
+                 +password Password
+                 +name Name
+                 +email EmailAddress
+                 +createdOn Calendar
+                 +active Boolean
+                 +deactivateOn Calendar
+                 +resetToken String
+                 +roles RoleSet
+                 -hasAny(List<Role>)
+                 -hasAll(List<Role>)
+                 -passwordMatches(String,PasswordEncoder)
+    }
+
+    class RoleSet{
+
+    }
+
+        class UserSession{
+            UserSession(SystemUser)
+        }
+
+         interface PasswordEncoder{
+                    -encode()
+                    -matches()
+                    -upgradeEncoding()
+                }
+
+                interface PasswordPolicy{
+                    -isSatisfiedBy()
+                }
+
+                class NonCustomerPasswordPolicy{
+                    -isSatisfiedBy()
+                }
+
+                class NonCustomerPasswordEncoder{
+                    -encode()
+                    -matches()
+                    -upgradeEncoding()
+                }
+
+}
+
+package Repository{
+     interface DomainRepository{
+            -ofIdentity(Username)
+     }
+     interface UserRepository{
+            -findAll()
+
+     }
+
+     class JpaBaseRepository{
+            -ofIdentity(Username)
+            -save(SystemUser)
+     }
+
+     class JpaUserRepository{
+            -findAll()
+     }
+
+}
+
+package Services{
+
+
+    class AuthorizationService{
+        +UserSession
+        -createSessionForUser(SystemUser)
+        -session()
+        -ensureAuthenticatedUserHasAnyOf(Role...)
+    }
+
+    class UserManagementService{
+        +userRepository UserRepository
+        +encoder PasswordEncoder
+        +policy PasswordPolicy
+        -UserManagementService(UserRepository userRepo, PasswordPolicy policy, PasswordEncoder encoder)
+        -registerNewUser(String,String,String,String,Set<Role>, Calendar)
+        -registerNewUser(String,String,String,String,Set<Role>)
+        -allUsers()
+        -activeUsers()
+        -deactivatedUsers()
+        -activatedUsers()
+        -deactivateUser(SystemUser)
+        -activateUser(SystemUser)
+        (...)
+
+    }
+
+}
+
+package Controller{
+
+    class ListUsersController{
+        +authz AuthorizationService
+        +userSvc UserManagementService
+        -allUsers()
+    }
+
+
+}
+
+
+package UI{
+    class ListUsersUI{
+        +LOGGER Logger
+        +theController ListUsersController
+        -ListUsersUI()
+        -doShow()
+        -showSystemUserList()
+    }
+    interface AbstractUI{
+        -show()
+    }
+}
+
+
+ListUsersUI "1" -up-> "1" AbstractUI : implements
+ListUsersUI "1" -up-> "1" ListUsersController : have
+ListUsersController "1" -up-> "1" UserManagementService : have
+ListUsersController "1" -up-> "1" AuthorizationService : have
+ListUsersController "1" -up-> "1" AuthzRegistry : contacts
+AuthorizationService "1" -up-> "1" UserSession : verifies actual session
+
+UserManagementService "1" -up-> "1" UserRepository : have
+UserManagementService "1" -up-> "1" PasswordEncoder : have
+UserManagementService "1" -up-> "1" PasswordPolicy : have
+
+UserRepository "1" -up-> "1" DomainRepository : extends
+JpaUserRepository "1" -up-> "1" UserRepository : implements
+JpaUserRepository "1" -up-> "1" JpaBaseRepository : extends
+JpaUserRepository "1" -up-> "*" SystemUser : have
+
+SystemUser "1" -up-> "1" RoleSet : have
+
+NonCustomerPasswordEncoder "1" -up-> PasswordEncoder : implements
+NonCustomerPasswordPolicy "1" -up-> PasswordPolicy : implements
+
+@enduml

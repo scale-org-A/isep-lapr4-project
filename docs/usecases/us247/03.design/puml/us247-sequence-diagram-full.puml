@@ -1,0 +1,69 @@
+@startuml
+actor "Show Designer" as User
+participant ListFigureCategoryUI as UI <<presentation>>
+participant ListFigureCategoryController as Controller <<application>>
+participant ListFigureCategoryDTOService as Service <<application>>
+participant AuthorizationService as Authz <<application>>
+participant PersistenceContext as Context <<application>>
+database JpaFigureCategoryRepository as Repository <<repository>>
+participant FigureCategory as Domain <<domain>>
+participant FigureCategoryDTOPrinter as Printer <<presentation>>
+
+== List Figure Categories Flow ==
+
+activate User
+User -> UI : launch "List Figure Categories"
+activate UI
+
+UI -> Controller : listFigureCategoryDTOs()
+activate Controller
+
+Controller -> Service : allFigureCategories()
+activate Service
+
+Service -> Authz : ensureAuthenticatedUserHasAnyOf(Roles.SHOW_DESIGNER, POWER_USER)
+activate Authz
+Authz --> Service : OK
+deactivate Authz
+
+Service -> Context : repositories()
+activate Context
+
+Context --> Service : repo
+deactivate Context
+
+Service -> Repository : repo.findAll()
+activate Repository
+Repository --> Service : List<FigureCategory>
+deactivate Repository
+
+Service -> Domain : toDTO() for each FigureCategory
+activate Domain
+Domain --> Service : FigureCategoryDTO
+deactivate Domain
+
+Service --> Controller : return DTOs
+deactivate Service
+
+Controller --> UI : return DTOs
+deactivate Controller
+
+alt no categories
+    UI -> User : display "No figure categories available."
+else categories found
+    UI -> Printer : elementPrinter()
+    activate Printer
+    Printer --> UI : Visitor<FigureCategoryDTO>
+    deactivate Printer
+    loop for each dto
+        UI -> Printer : visit(dto)
+        activate Printer
+        Printer -> User : print dto.name and dto.description
+        deactivate Printer
+    end
+end
+
+UI --> User : end
+deactivate UI
+deactivate User
+@enduml

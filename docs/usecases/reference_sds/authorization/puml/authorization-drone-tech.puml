@@ -1,0 +1,17 @@
+@startuml
+
+participant Controller
+participant AuthzRegistry as Registry <<infrastructure>>
+participant AuthorizationService as Authz <<application>>
+
+group Authorization Drone Tech
+Controller -> Registry : authorizationService()
+    activate Registry
+    Registry --> Controller : AuthorizationService
+    deactivate Registry
+
+    Controller -> Authz : ensureAuthenticatedUserHasAnyOf(DRONE_TECH, POWER_USER)
+    activate Authz
+    deactivate Authz
+end
+@endtuml

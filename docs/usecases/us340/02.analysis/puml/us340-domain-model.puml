@@ -1,0 +1,153 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Domain Model - DSL Plugin Integration
+
+package "DSL Domain" {
+    class DSLValidationResult <<value object>> {
+        - isValid: boolean
+        - message: String
+        - context: DSLExecutionContext
+        - commandCounts: Map<String, Integer>
+        + DSLValidationResult(boolean, String, DSLExecutionContext, Map)
+        + isValid(): boolean
+        + getMessage(): String
+        + getContext(): DSLExecutionContext
+        + getCommandCounts(): Map<String, Integer>
+        + getDslVersion(): String
+        + getDroneType(): String
+        + getFigures(): List<Figure>
+        + getErrors(): List<String>
+        + getWarnings(): List<String>
+    }
+    
+    class DetailedValidationResult <<value object>> {
+        - valid: boolean
+        - message: String
+        - errors: List<String>
+        - warnings: List<String>
+        - commandCounts: Map<String, Integer>
+        + DetailedValidationResult(boolean, String, List, List, Map)
+        + isValid(): boolean
+        + getMessage(): String
+        + getErrors(): List<String>
+        + getWarnings(): List<String>
+        + getCommandCounts(): Map<String, Integer>
+        + hasErrors(): boolean
+        + hasWarnings(): boolean
+    }
+    
+    class EnhancedValidationResult <<value object>> {
+        - valid: boolean
+        - message: String
+        - droneType: String
+        - pauseDuration: int
+        - figureCount: int
+        - errors: List<String>
+        - warnings: List<String>
+        - commandCounts: Map<String, Integer>
+        + EnhancedValidationResult(...)
+        + getDroneType(): String
+        + getPauseDuration(): int
+        + getFigureCount(): int
+    }
+    
+    class DSLExecutionContext <<value object>> {
+        - dslVersion: String
+        - droneType: String
+        - positions: Map<String, Position>
+        - velocities: Map<String, Double>
+        - distances: Map<String, Integer>
+        - figures: List<Figure>
+        - beforeCommands: List<Command>
+        - afterCommands: List<Command>
+        - pauseDuration: int
+        - errors: List<String>
+        - warnings: List<String>
+        - isValid: boolean
+        + addFigure(figure: Figure): void
+        + addError(error: String): void
+        + addWarning(warning: String): void
+        + setValid(valid: boolean): void
+    }
+    
+    class Position <<value object>> {
+        - x: double
+        - y: double
+        - z: double
+        + Position(double, double, double)
+        + getX(): double
+        + getY(): double
+        + getZ(): double
+    }
+    
+    class Command <<value object>> {
+        - name: String
+        - parameters: List<String>
+        - phase: String
+        + Command(String, List<String>, String)
+        + getName(): String
+        + getParameters(): List<String>
+        + getPhase(): String
+    }
+    
+    class Figure <<value object>> {
+        - name: String
+        - commands: List<Command>
+        + Figure(String, List<Command>)
+        + getName(): String
+        + getCommands(): List<Command>
+        + getCommandCount(): int
+    }
+}
+
+package "Figure Domain" {
+    class DSLCode <<value object>> {
+        - dsl: String
+        + DSLCode(String)
+        + toString(): String
+        + equals(Object): boolean
+        + hashCode(): int
+    }
+    
+    class Figure <<aggregate root>> {
+        - id: Long
+        - figureCode: FigureCode
+        - description: Description
+        - dslCode: DSLCode
+        - status: FigureCatalogueStatus
+        + Figure(...)
+        + getDslCode(): DSLCode
+    }
+}
+
+package "User Management" {
+    class SystemUser <<entity>> {
+        - id: Long
+        - username: Username
+        - roles: Set<Role>
+        + hasAnyRole(roles: Set<Role>): boolean
+        + isActive(): boolean
+    }
+    
+    enum Roles {
+        DRONE_TECH
+        POWER_USER
+        SHOW_DESIGNER
+        CRM_COLLABORATOR
+        CRM_MANAGER
+    }
+}
+
+' Relationships
+DSLValidationResult --> DSLExecutionContext : contains
+DSLExecutionContext --> Position : contains
+DSLExecutionContext --> Command : contains
+DSLExecutionContext --> Figure : contains
+DSLExecutionContext::Figure --> Command : contains
+Figure --> DSLCode : contains
+SystemUser --> Roles : has
+
+@enduml 

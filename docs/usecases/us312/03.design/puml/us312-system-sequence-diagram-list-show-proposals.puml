@@ -1,0 +1,22 @@
+@startuml
+participant AddFigureToProposalController as Controller <<application>>
+participant AddFigureToProposalService as Service <<application>>
+participant ShowProposalRepository as Repo <<repository>>
+
+
+
+group List Show Proposals
+
+    -> Controller : getAllShowProposals()
+    activate Controller
+    Controller -> Service : listShowProposals()
+    activate Service
+    Service -> Repo : findAll()
+    activate Repo
+    Repo --> Service : listShowProposals
+    deactivate Repo
+    Service --> Controller : listShowProposals
+    deactivate Service
+
+end 
+@enduml

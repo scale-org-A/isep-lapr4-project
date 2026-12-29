@@ -1,0 +1,28 @@
+@startuml US212-SSD
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Proposal Generation
+
+autonumber
+
+actor "CRM Manager" as CRM
+participant ":System" as SYS
+
+activate CRM
+
+CRM -> SYS:requests a validation for the proposal template
+activate SYS
+
+SYS --> CRM: aks for the proposal to validate
+
+CRM -> SYS: chooses a proposal
+
+SYS --> CRM: displays an (in)successfull message for the validation and for the document
+deactivate SYS
+
+
+
+deactivate CRM
+@enduml

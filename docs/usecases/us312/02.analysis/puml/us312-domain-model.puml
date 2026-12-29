@@ -1,0 +1,34 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+package SHOWPROPOSAL <<Aggregate>> {
+    class ShowProposal <<Aggregate Root>> {
+        +addFigureAtPosition(fs: FigureSP, position: int)
+        +figureSequence(): List<FigureSP>
+    }
+    class ShowProposalId <<vo>> <<aggregate identifier>>
+    class FigureSP <<Entity>> {
+        +FigureSP(figure: Figure, mappings: List<DroneMapping>)
+    }
+    class DroneMapping <<Value Object>> {
+        +DroneMapping(type: String, quantity: int, model: DroneModel)
+    }
+    class DroneModel <<vo>> 
+    class Figure <<vo>> {
+        +getDslCode(): String
+        +getDescription(): String
+    }
+
+    ShowProposal *-- ShowProposalId
+    ShowProposal *-- FigureSP
+    FigureSP "1" -- "*" DroneMapping
+    FigureSP --> Figure
+    DroneMapping --> DroneModel
+    ShowProposal --> DroneModel
+
+}
+
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Create Show Proposal Success Scenario
+
+autonumber
+
+actor "CRM Collaborator" as CRM
+participant ":System" as System
+
+activate CRM
+
+CRM -> System : Requests to create a show proposal
+activate System
+
+System --> CRM : Shows list of available show requests and proposal templates
+deactivate System
+
+CRM -> System : Selects show request, template, and multiple drone models with quantities
+activate System
+
+System --> CRM : Validates inventory constraints and confirms proposal creation success
+deactivate System
+
+deactivate CRM
+
+@enduml

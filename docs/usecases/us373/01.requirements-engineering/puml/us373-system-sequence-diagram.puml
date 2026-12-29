@@ -1,0 +1,37 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Get Show Info
+
+autonumber
+
+actor "CustomerRepresentative" as Customer
+participant ":System" as System
+
+activate Customer
+
+Customer -> System : Requests to view show details
+activate System
+
+System --> Customer : Displays list of customer's shows (scheduled and past)
+deactivate System
+
+Customer -> System : Selects a specific show
+activate System
+
+System --> Customer : Retrieves and validates access permissions
+System --> Customer : Displays show basic information (date, time, location, status)
+System --> Customer : Displays technical specifications (drone models, number of drones)
+System --> Customer : Displays content details (figures, sequence, duration)
+System --> Customer : Provides links to associated media and documentation
+deactivate System
+
+Customer -> System : Requests to view simulation video
+activate System
+
+System --> Customer : Displays video of the simulated show
+deactivate System
+
+@enduml

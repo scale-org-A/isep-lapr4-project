@@ -1,0 +1,97 @@
+/* Dark theme overrides for react-big-calendar matching proposals table */
+/* Soften calendar grid lines */
+.rbc-month-view .rbc-day-bg {
+  background-color: transparent !important;
+}
+.rbc-header {
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+.rbc-header + .rbc-header {
+  border-left: 1px solid rgba(255,255,255,0.1);
+}
+/* Apply similar styling to the proposals table */
+
+.rbc-calendar {
+  background-color: #1f2937; /* gray-800 */
+  color: #e5e7eb; /* gray-200 */
+  border-radius: 0.5rem; /* rounded-lg */
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+}
+
+.rbc-toolbar {
+  background: linear-gradient(to right, #1f2937, #111827); /* gray-800 -> gray-900 */
+  color: #e5e7eb;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid #4b5563; /* gray-600 */
+  border-top-left-radius: 0.5rem;
+  border-top-right-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rbc-toolbar button {
+  color: #d1d5db; /* gray-300 */
+  font-weight: 500;
+  padding: 0.25rem 0.5rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.rbc-toolbar button:hover {
+  color: #ffffff;
+}
+.rbc-toolbar button.rbc-active {
+  color: #3b82f6; /* primary */
+  font-weight: 600;
+}
+
+.rbc-month-view {
+  border-bottom-left-radius: 0.5rem;
+  border-bottom-right-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.rbc-header {
+  background-color: #3d4451; /* neutral */
+  color: #f3f4f6; /* neutral-content */
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #4b5563; /* gray-600 */
+}
+
+.rbc-header + .rbc-header {
+  border-left: 1px solid #4b5563;
+}
+
+.rbc-row-bg {
+  background-color: #111827; /* gray-900 */
+}
+
+.rbc-date-cell {
+  color: #9ca3af; /* gray-400 */
+  font-size: 0.75rem;
+  padding: 0.25rem 0.25rem 0 0.25rem;
+}
+
+.rbc-off-range {
+  background-color: #2d3038; /* darker off-range days */
+}
+
+.rbc-today {
+  background-color: #1f2937; /* gray-800 */
+}
+
+.rbc-event,
+.rbc-day-slot .rbc-background-event {
+  background-color: #2563eb; /* primary */
+  color: #ffffff;
+  border-radius: 9999px;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: none;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+}

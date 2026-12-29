@@ -1,0 +1,56 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+skinparam class {
+    BackgroundColor<<Entity>> Moccasin
+    BackgroundColor<<value object>> Azure
+    BackgroundColor<<Event>> MediumAquaMarine
+    BackgroundColor<<Service>> MistyRose
+    ArrowColor DarkSlateGrey
+}
+
+skinparam package {
+    BackgroundColor Azure
+    packageLayout grid
+    packageColumn 2
+}
+
+package CRMCollaborator <<Aggregate>> {
+
+class CRMCollaborator <<Aggregate Root>> {
+}
+}
+
+package CRMMANAGER <<Aggregate>> {
+  class CRMManager <<Aggregate Root>> {
+  }
+
+}
+' ------------------- SHOWREQUEST AGGREGATE -------------------
+package SHOWREQUEST <<Aggregate>> {
+  class ShowRequest <<Aggregate Root>> {
+    + registerShowRequest()
+  }
+  class ShowRequestId <<vo>> <<aggregate identifier>>
+  class ShowRequestDate <<vo>>
+  class ShowPlace <<vo>>
+  class ShowDuration <<vo>>
+  class NumberOfDrones <<vo>>
+  class ShowDescription <<vo>>
+
+  ShowRequest *-- ShowRequestId
+  ShowRequest *-- ShowRequestDate
+  ShowRequest *-- ShowPlace
+  ShowRequest *-- ShowDuration
+  ShowRequest *-- NumberOfDrones
+  ShowRequest *-- ShowDescription
+  ShowRequest --down-> Customer
+}
+
+CRMCollaborator --> ShowRequest: lists
+CRMManager --> ShowRequest: lists
+
+@enduml

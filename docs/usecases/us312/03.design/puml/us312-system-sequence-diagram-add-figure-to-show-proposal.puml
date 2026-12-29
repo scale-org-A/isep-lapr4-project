@@ -1,0 +1,83 @@
+@startuml
+participant AddFigureToProposalUI as UI <<presentation>>
+participant AddFigureToProposalController as Controller <<application>>
+participant AddFigureToProposalService as Service <<application>>
+
+participant TransactionalContext as TxCtx <<infrastructure>>
+participant ShowProposalRepository as Repo <<repository>>
+participant Optional as Opt <<object>>
+participant ShowProposal as Proposal <<domain>>
+participant DroneMapping as Mapping <<domain>>
+participant FigureSP as FigSP <<domain>>
+participant "List<DroneMapping>" as Maps <<collection>>
+
+activate UI
+
+group Add Figure To Show Proposal
+
+UI -> Controller : addFigureToShowProposal(proposal, map, pos)
+activate Controller
+ref over Controller : **(/reference_sds/Authorization)** Authorization CRM Collaborator 
+
+
+ ' Construir o mapa de DroneMapping
+    Controller -> Controller : map = new HashMap<Figure,List<DroneMapping>>()
+    Controller -> Controller : list = new ArrayList<DroneMapping>()
+    loop for each type in typeToQty.keySet()
+        Controller -> Mapping : create(type, typeToQty.get(type), typeToModel.get(type))
+        activate Mapping
+        Mapping --> Controller : mapping
+        deactivate Mapping
+
+        Controller -> Controller : list.add(mapping)
+    end
+    Controller -> Controller : map.put(figure, list)
+
+Controller -> Service : addFigureToProposal(proposal, map, pos)
+activate Service
+
+Service -> TxCtx : beginTransaction()
+activate TxCtx
+deactivate TxCtx
+
+Service -> Repo : findById(proposal.id)
+activate Repo
+Repo --> Service : proposal
+deactivate Repo
+
+alt proposal not found
+    Service -> Service : throw IllegalArgumentException
+else proposal found
+    
+    loop for each entry in map
+        Service -> Mapping : create(type, qty, model)
+        activate Mapping
+        Mapping --> Service : mapping
+        deactivate Mapping
+
+        Service -> FigSP : create(figure, mappingList)
+        activate FigSP
+        FigSP --> Service : fs
+        deactivate FigSP
+
+        Service -> Proposal : addFigureAtPosition(fs, position + offset++)
+        activate Proposal
+        deactivate Proposal
+    end
+
+    Service -> Repo : save(managed)
+    activate Repo
+    deactivate Repo
+
+    Service -> TxCtx : commit()
+    activate TxCtx
+    deactivate TxCtx
+
+    Service --> Controller : managed
+end
+
+deactivate Service
+Controller --> UI : managed
+deactivate Controller
+deactivate UI
+@enduml

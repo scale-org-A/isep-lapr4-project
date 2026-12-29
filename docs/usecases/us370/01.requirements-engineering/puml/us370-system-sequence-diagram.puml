@@ -1,0 +1,22 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Analyse a Show Proposal
+
+autonumber
+
+actor "Customer Representative" as CR
+participant ":System" as System
+
+activate CR
+
+CR -> System : Requests to analyse a show proposal
+activate System
+
+System --> CR : Shows show proposal details
+deactivate System
+deactivate CR
+
+@enduml

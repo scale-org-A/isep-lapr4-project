@@ -1,0 +1,103 @@
+@startuml
+
+actor "Drone Tech" as dt
+
+participant EditMaintenanceTypeUI as ui <<presentation>>
+participant EditMaintenanceTypeController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database MaintenanceTypeRepository as maintenanceTypeRepo <<repository>>
+participant MaintenanceType as maintenanceType <<domain>>
+participant MaintenanceTypeMapper as mapper <<mapper>>
+participant MaintenanceTypeDTO as maintenanceTypeDTO <<dto>>
+
+
+activate dt
+dt -> ui : enter
+activate ui
+
+    'creation of controller
+    ui -> ctrl **: create
+    activate ctrl
+
+    ctrl -> persistence : repositories()
+    activate persistence
+    persistence -> factory **: create
+    persistence --> ctrl : factory
+    deactivate persistence
+
+    ctrl -> factory : maintenanceTypes()
+    activate factory
+    factory -> maintenanceTypeRepo **: create
+    factory --> ctrl : maintenanceTypeRepo
+    deactivate factory
+
+    'list maintenance types
+    ui -> ctrl : listMaintenanceType()
+
+    ctrl -> maintenanceTypeRepo: findAllMaintenanceTypesWithoutRecords()
+    activate maintenanceTypeRepo
+    maintenanceTypeRepo --> ctrl: list of maintenance types without maintenance records
+    deactivate maintenanceTypeRepo
+
+    'conversion to dto
+    ctrl -> mapper: toDTOList(maintenanceTypes)
+    activate mapper
+        loop for each maintenanceType in maintenanceTypes
+                                mapper -> maintenanceTypeDTO : MaintenanceTypeDTO = toDTO(maintenanceTypes)
+                                    activate maintenanceTypeDTO
+                                    deactivate maintenanceTypeDTO
+                            end loop
+            mapper --> ctrl: maintenanceTypeDTOList
+            deactivate mapper
+
+    ctrl --> ui : list of maintenance types without maintenance records
+    deactivate ctrl
+
+    ui --> dt: shows list and asks user \nto select the maintenance type to be edited
+    dt -> ui: selects maintenance type
+
+    'after selecting the maintenance type
+    ui --> dt: asks for the field to be edited \n(name or description or usage)
+    dt -> ui: selects the field
+
+    ui --> dt: asks for the edited information
+    dt -> ui: enters edited information
+
+    'editing maintenance type - using alt for different fields
+    alt edit description
+        ui -> ctrl : editAndSaveMaintenanceTypeDescription(maintenanceType, description)
+        activate ctrl
+        ctrl -> maintenanceTypeRepo: findMaintenanceTypeByName(maintenanceTypeName)
+        activate maintenanceTypeRepo
+        maintenanceTypeRepo --> ctrl: maintenanceType
+        deactivate maintenanceTypeRepo
+        ctrl -> maintenanceType: editMaintenanceTypeDescription(maintenanceTypeDescription)
+        activate maintenanceType
+        maintenanceType --> ctrl: edited maintenanceType
+        deactivate maintenanceType
+    else edit reset usage time
+        ui -> ctrl : editAndSaveMaintenanceTypeResetUsageTime(maintenanceType, usage)
+        ctrl -> maintenanceTypeRepo: findMaintenanceTypeByName(maintenanceTypeName)
+        activate maintenanceTypeRepo
+        maintenanceTypeRepo --> ctrl: maintenanceType
+        deactivate maintenanceTypeRepo
+        ctrl -> maintenanceType: editResetUsageTime(resetUsageTime)
+        activate maintenanceType
+        maintenanceType --> ctrl: edited maintenanceType
+        deactivate maintenanceType
+    end
+
+    ctrl -> maintenanceTypeRepo: save(maintenanceType)
+    activate maintenanceTypeRepo
+    maintenanceTypeRepo --> ctrl: saved MaintenanceType
+    deactivate maintenanceTypeRepo
+
+    ctrl --> ui : saved MaintenanceType
+    deactivate ctrl
+
+    ui --> dt : show success message
+
+deactivate ui
+deactivate dt
+@enduml

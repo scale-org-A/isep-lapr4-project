@@ -1,0 +1,105 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+skinparam class {
+    BackgroundColor<<Entity>> Moccasin
+    BackgroundColor<<value object>> Azure
+    BackgroundColor<<Event>> MediumAquaMarine
+    BackgroundColor<<Service>> MistyRose
+    ArrowColor DarkSlateGrey
+}
+
+skinparam package {
+    BackgroundColor Azure
+    packageLayout grid
+    packageColumn 2
+}
+package SystemUser <<Aggregate>> {
+
+class SystemUser{
+    ID
+    Name
+    Email
+    Password
+    ActiveStatus
+}
+}
+package CRMCOLLABORATOR <<Aggregate>> {
+  class CRMCollaborator <<Aggregate Root>> {
+    + register()
+    + updateProfile()
+  }
+
+}
+
+package REPRESENTATIVE <<Aggregate>> {
+  class Representative <<Aggregate Root>> {
+    + createRepresentative()
+    + disable()
+    + editEmail()
+    + editPhoneNr()
+  }
+  class RepresentativeId <<vo>> <<aggregate identifier>>
+  class Password <<vo>>
+  class Position <<vo>>
+  class Email <<vo>>
+  class Name <<vo>>
+  class PhoneNumber <<vo>>
+
+  enum RepresentativeStatus <<Enum>> {
+    Active
+    Disabled
+  }
+
+  Representative *-- RepresentativeId
+  Representative *-- Password
+  Representative *-- Position
+  Representative *-- Email
+  Representative *-- Name
+  Representative *-- PhoneNumber
+  Representative *-- RepresentativeStatus
+
+}
+
+package CUSTOMER <<Aggregate>> {
+  class Customer <<Aggregate Root>> {
+    + registerCustomer()
+    + listEnableRepresentatives()
+    + addRepresentative()
+    + receiveShowProposal()
+  }
+  class CustomerId <<vo>> <<aggregate identifier>>
+  class Name <<vo>>
+  class VAT <<vo>>
+  class Address <<vo>>
+
+  enum CustomerType <<Enum>> {
+    Deleted
+    Infringement
+    Created
+    Regular
+    VIP
+  }
+
+  Customer *-- CustomerId
+  Customer *-- Name
+  Customer *-- VAT
+  Customer *-- Address
+  Customer *-- CustomerType
+}
+
+
+
+CRMCollaborator "*" --up-> "1" SystemUser
+CRMCollaborator --> Customer: manages
+Customer "1"--> "*" Representative: has
+CRMCollaborator --> Representative: edits
+
+
+@enduml
+
+
+

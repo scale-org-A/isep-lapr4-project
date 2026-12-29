@@ -1,0 +1,70 @@
+@startuml
+
+
+class ListPublicFiguresController {
+    + listPublicFigures()
+}
+
+class RepositoryFactory {
+    + figureRepository(): FigureRepository
+}
+
+
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+
+interface FigureRepository {
+    + findAllPublicFigures(): Iterable<Figure>
+    + findAllActiveFigures(): Iterable<Figure>
+    + findByCode(figureDTO.getCode): Figure
+    + findByCategoryID(): Figure
+    + findByKeyword(): Figure
+}
+
+class FigureDTO {
+        - FigureCode: String
+        - FigureCategoryName: String
+        - Keywords: List<String>
+        - Version: String
+        - Description: String
+}
+
+class FigureDTOMapper {
+    + toDTO(figure: Figure): FigureDTO
+   }
+
+class JpaFigureRepository {
+       + findAllPublicFigures(): Iterable<Figure>
+          + findAllActiveFigures(): Iterable<Figure>
+          + findByCode(figureDTO.getCode): Figure
+          + findByCategoryID(): Figure
+          + findByKeyword(): Figure
+
+}
+class InMemoryFigureRepository {
+
+    + findAllPublicFigures(): Iterable<Figure>
+       + findAllActiveFigures(): Iterable<Figure>
+       + findByCode(figureDTO.getCode): Figure
+       + findByCategoryID(): Figure
+       + findByKeyword(): Figure
+
+}
+
+
+
+
+
+FigureDTOMapper "1" --> "*" FigureDTO
+ListPublicFiguresController "1" --> "1" FigureRepository
+PersistenceContext "1" --> "*" RepositoryFactory
+RepositoryFactory "1" --> "*" FigureRepository
+ListPublicFiguresController "1" --> "1" PersistenceContext
+ListPublicFiguresController "1" --> "1" FigureDTOMapper
+FigureRepository "                1" <|.. "          1" JpaFigureRepository
+FigureRepository "                1" <|.. "          1" InMemoryFigureRepository
+
+@enduml

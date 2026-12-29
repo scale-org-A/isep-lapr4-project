@@ -1,0 +1,30 @@
+@startuml
+actor "Drone Tech" as User
+participant ListPreventiveMaintenanceUI as UI <<presentation>>
+
+activate User
+User -> UI : launch "List Drones Needing Preventive Maintenance"
+activate UI
+
+UI -> User : Ask for date (yyyy-MM-dd)
+deactivate UI
+User -> UI : Enter date
+activate UI
+
+alt valid date
+    ref over UI : List Drones Needing Preventive Maintenance
+
+    alt list is empty
+        UI --> User : "No drones require preventive maintenance."
+    else list not empty
+        loop for each dto
+            UI -> UI : print(dto.serial, model, usage, threshold)
+        end
+        UI --> User : table with drones needing preventive maintenance
+    end
+
+end
+
+deactivate UI
+deactivate User
+@enduml

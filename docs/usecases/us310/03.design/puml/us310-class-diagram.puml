@@ -1,0 +1,193 @@
+@startuml
+
+package Domain {
+    class ShowProposal {
+        +id: String
+        +creationDate: Date
+        +status: ProposalStatus
+        +droneModels: DroneModels
+        +description: String
+        +getStatus(): ProposalStatus
+        +updateStatus(ProposalStatus): void
+        +addDroneModels(Map<DroneModel, Quantity>): void
+        +getTotalDroneCount(): Integer
+    }
+    
+    class DroneModels <<value object>> {
+        +droneModels: Map<DroneModel, Quantity>
+        +addDroneModel(DroneModel, Quantity): void
+        +getTotalQuantity(): Integer
+        +validateInventoryConstraints(): Boolean
+    }
+    
+    class Quantity <<value object>> {
+        +quantity: Integer
+        +getQuantity(): Integer
+        +validatePositive(): Boolean
+    }
+    
+    enum ProposalStatus {
+        DRAFT
+        SENT
+        ACCEPTED
+        REJECTED
+    }
+    
+    class ShowRequest {
+        +id: String
+        +requestDate: Date
+        +location: String
+        +desiredDate: Date
+        +duration: Integer
+        +hasActiveProposal(): Boolean
+    }
+    
+    class ProposalTemplate {
+        +id: String
+        +name: String
+        +format: String
+        +content: String
+        +isActive: Boolean
+    }
+    
+    class DroneModel {
+        +id: String
+        +name: String
+        +capabilities: String
+        +amountInInventory: Integer
+        +isAvailable: Boolean
+        +getAmountInInventory(): Integer
+    }
+    
+    class CRMCollaborator {
+        +id: String
+        +name: String
+        +email: String
+    }
+    
+    class Customer {
+        +id: String
+        +name: String
+        +vatNumber: String
+        +status: CustomerStatus
+    }
+}
+
+package Repository {
+    interface ShowProposalRepository {
+        +save(ShowProposal): ShowProposal
+        +findById(String): Optional<ShowProposal>
+        +findByShowRequestId(String): List<ShowProposal>
+    }
+    
+    interface ShowRequestRepository {
+        +findById(String): Optional<ShowRequest>
+        +findAll(): List<ShowRequest>
+    }
+    
+    interface ProposalTemplateRepository {
+        +findById(String): Optional<ProposalTemplate>
+        +findActiveTemplates(): List<ProposalTemplate>
+    }
+    
+    interface DroneModelRepository {
+        +findById(String): Optional<DroneModel>
+        +findAllAvailable(): List<DroneModel>
+    }
+    
+    interface RepositoryFactory {
+        +getShowProposalRepository(): ShowProposalRepository
+        +getShowRequestRepository(): ShowRequestRepository
+        +getDroneModelRepository(): DroneModelRepository
+    }
+}
+
+package Services {
+    class AuthorizationService {
+        +ensureAuthenticatedUserHasRole(Role): void
+        +getCurrentUser(): User
+    }
+    
+    class PersistenceContext {
+        +repositories(): RepositoryFactory
+    }
+    
+    class ProposalTemplateService {
+        -templateRepository: ProposalTemplateRepository
+        +findTemplateById(String): ProposalTemplate
+        +findActiveTemplates(): List<ProposalTemplate>
+    }
+    
+    class AddShowProposalService {
+        -persistenceContext: PersistenceContext
+        -templateService: ProposalTemplateService
+        +getAvailableTemplates(): List<ProposalTemplate>
+        +getAvailableDroneModels(): List<DroneModel>
+        +findShowRequestById(String): ShowRequest
+        +createShowProposal(ShowRequest, ProposalTemplate, Map<DroneModel, Quantity>, String): ShowProposal
+    }
+    
+    class ShowProposalBuilder {
+        -showRequest: ShowRequest
+        -template: ProposalTemplate
+        -droneModels: DroneModels
+        -description: String
+        -creationDate: Date
+        -status: ProposalStatus
+        -creator: CRMCollaborator
+        +withDroneModels(Map<DroneModel, Quantity>): ShowProposalBuilder
+        +withShowRequest(ShowRequest): ShowProposalBuilder
+        +withTemplate(ProposalTemplate): ShowProposalBuilder
+        +withDescription(String): ShowProposalBuilder
+        +withCreationDate(Date): ShowProposalBuilder
+        +withStatus(ProposalStatus): ShowProposalBuilder
+        +withCreator(CRMCollaborator): ShowProposalBuilder
+        +build(): ShowProposal
+    }
+}
+
+package Controller {
+    class ListShowRequestController {
+        -authService: AuthorizationService
+        +getAvailableShowRequests(): List<ShowRequest>
+        +findShowRequests(): List<ShowRequest>
+    }
+}
+
+package UI {
+    class CreateShowProposalUI {
+        -listRequestsController: ListShowRequestController
+        -proposalService: AddShowProposalService
+        +displayAvailableShowRequests(List<ShowRequest>): void
+        +displayAvailableTemplates(List<ProposalTemplate>): void
+        +displayAvailableDroneModels(List<DroneModel>): void
+        +displaySuccess(ShowProposal): void
+    }
+}
+
+' Relationships
+ShowProposal "*" -- "1" ShowRequest : basedOn >
+ShowProposal "*" -- "1" ProposalTemplate : followsTemplate >
+ShowProposal "*" -- "1" DroneModels : contains >
+ShowProposal "*" -- "1" CRMCollaborator : createdBy >
+ShowRequest "*" -- "1" Customer : requestedBy >
+DroneModels --> "*" DroneModel : contains >
+DroneModels --> "*" Quantity : maps to >
+
+CreateShowProposalUI "1" -- "1" ListShowRequestController : uses >
+CreateShowProposalUI "1" -- "1" AddShowProposalService : uses >
+ListShowRequestController "1" -- "1" AuthorizationService : uses >
+AddShowProposalService "1" -- "1" AuthorizationService : uses >
+ListShowRequestController "1" -- "1" PersistenceContext : uses >
+
+AddShowProposalService "1" -- "1" PersistenceContext : uses >
+AddShowProposalService "1" -- "1" ProposalTemplateService : uses >
+AddShowProposalService "1" -- "1" ShowProposalBuilder : creates >
+PersistenceContext "1" -- "1" RepositoryFactory : provides >
+RepositoryFactory "1" -- "1" ShowProposalRepository : provides >
+RepositoryFactory "1" -- "1" ProposalTemplateRepository : provides >
+RepositoryFactory "1" -- "1" DroneModelRepository : provides >
+RepositoryFactory "1" -- "1" ShowRequestRepository : provides >
+
+ShowProposalRepository "1" -- "*" ShowProposal
+@enduml

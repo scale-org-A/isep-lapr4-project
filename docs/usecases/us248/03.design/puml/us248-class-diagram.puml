@@ -1,0 +1,108 @@
+@startuml
+
+package UI {
+    interface AbstractUI {
+    }
+
+    class ToggleActivationFigureCategoryUI {
+        - toggleCtrl: ToggleActivationFigureCategoryController
+        + doShow(): boolean
+        + headline(): String
+    }
+}
+
+package Controller {
+    class ToggleActivationFigureCategoryController {
+        - toggleSvc: ToggleActivationFigureCategoryService
+        - listSvc: ListFigureCategoryDTOService
+        + listFigureCategoryDTOs(): Iterable<FigureCategoryDTO>
+        + toggleActivation(rawName: String): FigureCategory
+    }
+}
+
+package Services {
+    class AuthorizationService {
+        + ensureAuthenticatedUserHasAnyOf(roles: Roles...)
+    }
+    class PersistenceContext {
+        - theFactory: RepositoryFactory
+        + repositories(): RepositoryFactory
+    }
+
+    class ToggleActivationFigureCategoryService {
+        - authz: AuthorizationService
+        - repo: FigureCategoryRepository
+        + toggle(rawName: String): FigureCategory
+    }
+
+    class ListFigureCategoryDTOService {
+        - authz: AuthorizationService
+        - repo: FigureCategoryRepository
+        + allFigureCategories(): Iterable<FigureCategoryDTO>
+    }
+}
+
+package Repository {
+    interface RepositoryFactory {
+        + categories(): FigureCategoryRepository
+    }
+    class JpaRepositoryFactory {
+        + categories(): FigureCategoryRepository
+    }
+
+    interface FigureCategoryRepository {
+        + findAll(): Iterable<FigureCategory>
+        + findByName(name: FigureCategoryName): Optional<FigureCategory>
+        + save(cat: FigureCategory): FigureCategory
+    }
+    class JpaFigureCategoryRepository {
+        + findAll(): Iterable<FigureCategory>
+        + findByName(name: FigureCategoryName): Optional<FigureCategory>
+        + save(cat: FigureCategory): FigureCategory
+    }
+}
+
+package Domain {
+    class FigureCategory {
+        - name: FigureCategoryName
+        - description: String
+        - active: boolean
+        + activate()
+        + inactivate()
+        + isActive(): boolean
+        + toDTO(): FigureCategoryDTO
+    }
+    class FigureCategoryName {
+        - value: String
+        + valueOf(name: String): FigureCategoryName
+    }
+    enum Roles {
+        SHOW_DESIGNER
+        POWER_USER
+    }
+}
+
+' Relationships
+ToggleActivationFigureCategoryUI "1" -up-> "1" AbstractUI                    : implements
+ToggleActivationFigureCategoryUI "1" --> "1" ToggleActivationFigureCategoryController : has
+
+ToggleActivationFigureCategoryController "1" --> "1" ToggleActivationFigureCategoryService : uses
+ToggleActivationFigureCategoryController "1" --> "1" ListFigureCategoryDTOService        : uses
+
+ToggleActivationFigureCategoryService    "1" --> "1" PersistenceContext        : uses
+ToggleActivationFigureCategoryService    "1" --> "1" AuthorizationService      : uses
+ToggleActivationFigureCategoryService    "1" --> "1" FigureCategoryRepository  : uses
+
+ListFigureCategoryDTOService             "1" --> "1" PersistenceContext        : uses
+ListFigureCategoryDTOService             "1" --> "1" AuthorizationService      : uses
+ListFigureCategoryDTOService             "1" --> "1" FigureCategoryRepository  : uses
+
+PersistenceContext                       "1" --> "1" RepositoryFactory        : creates
+
+JpaRepositoryFactory                     "1" -up-> "1" RepositoryFactory        : implements
+JpaRepositoryFactory                     "1" --> "1" JpaFigureCategoryRepository : creates
+
+JpaFigureCategoryRepository               "1" -up-> "1" FigureCategoryRepository  : implements
+JpaFigureCategoryRepository               "1" --> "*" FigureCategory              : loads
+
+@enduml

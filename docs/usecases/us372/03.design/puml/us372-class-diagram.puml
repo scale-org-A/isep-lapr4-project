@@ -1,0 +1,135 @@
+@startuml
+
+package Domain {
+    class ShowProposal {
+        +identity: ShowProposalId
+        +description: String
+        +status: ShowProposalStatus
+        +acceptProposal(feedback: FeedBack): void
+        +rejectProposal(feedback: FeedBack): void
+        +getShowRequest(): ShowRequest
+    }
+
+    enum ShowProposalStatus {
+        WAITING
+        ACCEPTEDBYCUSTOMER
+        REJECTEDBYCUSTOMER
+    }
+
+    class ShowRequest {
+        +identity: Long
+        +getCustomer(): Customer
+        +getDate(): LocalDate
+    }
+
+    class CustomerRepresentative {
+        +identity: Long
+        +getCustomer(): Customer
+    }
+
+    class Customer {
+        +identity: Long
+    }
+
+    class FeedBack {
+        +FeedBack(text: String)
+    }
+
+    class ShowProposalId {
+        +ShowProposalId(id: String)
+    }
+}
+
+package Repository {
+    interface ShowProposalRepository {
+        +findByShowRequest(ShowRequestId): Iterable<ShowProposal>
+        +findByStatus(ShowProposalStatus): Iterable<ShowProposal>
+        +findById(ShowProposalId): Optional<ShowProposal>
+        +save(ShowProposal): ShowProposal
+    }
+    interface ShowRequestRepository {
+        +findByCustomer(CustomerId): Iterable<ShowRequest>
+    }
+    interface CustomerRepresentativeRepository {
+        +findByEmail(String): CustomerRepresentative
+    }
+    interface RepositoryFactory {
+        +showProposals(): ShowProposalRepository
+        +showRequest(): ShowRequestRepository
+        +customerRepresentatives(): CustomerRepresentativeRepository
+    }
+}
+
+package Services {
+    class AuthorizationService {
+        +session(): Optional<Session>
+    }
+    class PersistenceContext {
+        +repositories(): RepositoryFactory
+    }
+    class ShowProposalMapper {
+        +toDto(ShowProposal): ShowProposalDTO
+        +listToListDTO(List<ShowProposal>): List<ShowProposalDTO>
+        +toScheduledDto(ShowProposal): ScheduledShowDTO
+    }
+    class ShowProposalService {
+        - showProposalRepo: ShowProposalRepository
+        - showRequestRepo: ShowRequestRepository
+        - custRepRepo: CustomerRepresentativeRepository
+        - authz: AuthorizationService
+        - mapper: ShowProposalMapper
+        +getShowProposalsForCustomerRepresentative(): List<ShowProposalDTO>
+        +updateStatus(id: String, dto: ShowProposalUpdateStatusDTO): ShowProposalDTO
+        +getPendingShowProposalsForCustomerRepresentative(): List<ShowProposalDTO>
+        +getAcceptedShowProposalsForCustomerRepresentative(): List<ShowProposalDTO>
+        +getShowProposalById(id: String): Optional<ShowProposalDTO>
+        +getScheduledShowsForCustomerRepresentative(): List<ScheduledShowDTO>
+    }
+}
+
+package Controller {
+    class ShowProposalResource {
+        +getShowProposals(): List<ShowProposalDTO>
+        +updateShowProposalStatus(id: String, dto: ShowProposalUpdateStatusDTO): ResponseEntity<ShowProposalDTO>
+        +getPendingShowProposals(): List<ShowProposalDTO>
+        +getAcceptedShowProposals(): List<ShowProposalDTO>
+        +getScheduledShows(): List<ScheduledShowDTO>
+    }
+}
+
+package DTO {
+    class ShowProposalDTO {
+        +id: String
+        +description: String
+        +status: String
+    }
+    class ShowProposalUpdateStatusDTO {
+        +status: String
+        +feedback: String
+    }
+    class ScheduledShowDTO {
+        +proposalId: String
+        +description: String
+        +date: LocalDate
+    }
+}
+
+' Relationships
+ShowProposal "*" -- "1" ShowRequest : belongsTo >
+ShowRequest "1" -- "1" Customer : requestedBy >
+CustomerRepresentative "1" -- "1" Customer : represents >
+
+PersistenceContext "1" -- "1" RepositoryFactory : provides >
+RepositoryFactory "1" -- "1" ShowProposalRepository        : provides >
+RepositoryFactory "1" -- "1" ShowRequestRepository         : provides >
+RepositoryFactory "1" -- "1" CustomerRepresentativeRepository : provides >
+
+ShowProposalService "1" -- "1" ShowProposalRepository        : uses >
+ShowProposalService "1" -- "1" ShowRequestRepository         : uses >
+ShowProposalService "1" -- "1" CustomerRepresentativeRepository : uses >
+ShowProposalService "1" -- "1" AuthorizationService          : uses >
+ShowProposalService "1" -- "1" ShowProposalMapper            : uses >
+
+ShowProposalResource "1" -- "1" ShowProposalService          : uses >
+
+@enduml

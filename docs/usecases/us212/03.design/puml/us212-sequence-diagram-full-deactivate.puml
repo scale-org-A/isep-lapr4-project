@@ -1,0 +1,80 @@
+@startuml
+actor Admin
+participant DeactivateUserUI as UI <<presentation>>
+participant DeactivateUserController as DController <<application>>
+participant AuthorizationService as Auth <<service>>
+participant UserManagementService as UMS <<service>>
+database UserRepository as UR <<repository>>
+participant SystemUser as SU <<domain>>
+
+== Deactivate User Flow ==
+
+activate Admin
+
+Admin --> UI : Select user to deactivate
+activate UI
+
+UI --> UI : doShow()
+UI --> UI : getSystemUserList()
+
+UI --> DController : activeUsers()
+activate DController
+
+DController --> Auth : ensureAuthenticatedUserHasAnyOf(Role)
+activate Auth
+Auth --> Auth : session()
+Auth --> DController : Authorized
+deactivate Auth
+
+DController --> UMS : activeUsers()
+activate UMS
+
+UMS --> UR : findByActive(true)
+activate UR
+
+UR --> UMS : List<SystemUser>
+deactivate UR
+
+UMS --> DController : List<SystemUser>
+deactivate UMS
+
+DController --> UI : List<SystemUser>
+deactivate DController
+
+UI --> Admin : Display active users
+
+Admin --> UI : deactivateUser(user)
+
+UI --> DController : deactivateUser(user)
+activate DController
+
+DController --> Auth : ensureAuthenticatedUserHasAnyOf(Role)
+activate Auth
+
+Auth --> DController : Authorized
+deactivate Auth
+
+DController --> UMS : deactivateUser(user)
+activate UMS
+
+UMS --> SU : deactivateOn = now()
+activate SU
+UMS --> SU : active = false
+deactivate SU
+
+UMS --> UR : save(user)
+activate UR
+
+UR --> UMS : Saved
+deactivate UR
+
+UMS --> DController : Success
+deactivate UMS
+
+DController --> UI : Success
+deactivate DController
+
+UI --> Admin : User deactivated confirmation
+deactivate UI
+
+@enduml

@@ -1,0 +1,91 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+package SHOWPROPOSAL <<Aggregate>> {
+  class ShowProposal <<Aggregate Root>> {
+    + createShowProposal()
+    + generateDescription()
+    + addDrone()
+    + editProposalVideo(filePath)
+    + acceptByCustomer()
+    + schedule()
+  }
+  class ShowProposalId <<vo>> <<aggregate identifier>>
+  class ShowTime <<vo>>
+  class DroneSerialNumber <<vo>>
+  class VideoFilePath <<vo>>
+  class CustomerFeedback <<vo>>
+  class ShowDate <<vo>>
+
+  enum ProposalStatus <<Enum>> {
+    DRAFT
+    SENT
+    ACCEPTED
+    REJECTED
+  }
+
+  ShowProposal *-- ShowProposalId
+  ShowProposal *-- ShowTime
+  ShowProposal "1" -- "*" DroneSerialNumber
+  ShowProposal *-- VideoFilePath
+  ShowProposal *-- CustomerFeedback
+  ShowProposal *-- ShowDate
+  ShowProposal *-- ProposalStatus
+}
+ package CUSTOMER <<Aggregate>> {
+   class Customer <<Aggregate Root>> {
+     + registerCustomer()
+     + listEnableRepresentatives()
+     + addRepresentative()
+     + receiveShowProposal()
+   }
+   class CustomerId <<vo>> <<aggregate identifier>>
+   class Name <<vo>>
+   class VAT <<vo>>
+   class Address <<vo>>
+
+   enum CustomerType <<Enum>> {
+     Deleted
+     Infringement
+     Created
+     Regular
+     VIP
+   }
+
+   Customer *-- CustomerId
+   Customer *-- Name
+   Customer *--up- VAT
+   Customer *--down- Address
+   Customer *--up- CustomerType
+
+ }
+
+ package SHOWREQUEST <<Aggregate>> {
+   class ShowRequest <<Aggregate Root>> {
+     + registerShowRequest()
+   }
+   class ShowRequestId <<vo>> <<aggregate identifier>>
+   class ShowRequestDate <<vo>>
+   class ShowPlace <<vo>>
+   class ShowDuration <<vo>>
+   class NumberOfDrones <<vo>>
+   class ShowDescription <<vo>>
+
+   ShowRequest *-- ShowRequestId
+   ShowRequest *-- ShowRequestDate
+   ShowRequest *-- ShowPlace
+   ShowRequest *-- ShowDuration
+   ShowRequest *-- NumberOfDrones
+   ShowRequest *-- ShowDescription
+   ShowRequest --up-> Customer
+     ShowProposal --up-> "1" ShowRequest
+
+ }
+
+
+
+
+
+@enduml

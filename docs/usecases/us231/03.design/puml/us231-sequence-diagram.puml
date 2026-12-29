@@ -1,0 +1,72 @@
+@startuml
+
+actor CRMCollaborator as crm
+
+participant ListPublicFiguresUI as ui <<presentation>>
+participant ListPublicFiguresController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database FigureRepository as repo <<repository>>
+participant FigureDTOMapper as mapper
+participant FigureDTO as dto
+
+activate crm
+crm --> ui : enter
+
+activate ui
+    ui --> ctrl : create
+        activate ctrl
+
+ui --> ctrl: listPublicFigures()
+
+
+
+    ctrl --> mapper**: create
+    ctrl --> persistence**: repositories()
+   activate persistence
+    deactivate ctrl
+    persistence --> factory**: create
+    persistence --> ctrl: factory
+    activate ctrl
+        deactivate persistence
+
+    ctrl-->factory: figure()
+        activate factory
+
+
+    deactivate ctrl
+    factory --> repo**: create
+    factory -->ctrl: figure repository
+        activate ctrl
+
+
+            deactivate factory
+
+        ctrl --> repo : findAllPublicFigures()
+
+        activate repo
+        note right:exclusivityClause==null and\nfigureCatalogueStatus == active
+            repo --> ctrl : publicFigures
+        deactivate repo
+         ctrl --> mapper: toDTO(publicFigures)
+        deactivate ctrl
+
+
+              activate mapper
+                  loop for each figure in publicFigures
+      mapper --> dto : FigureDTO=toDTO(figure)
+                      activate dto
+                      deactivate dto
+                  end loop
+          mapper --> ctrl : figureDTOList
+
+     activate ctrl
+
+              deactivate mapper
+
+      ctrl --> ui : figureDTOList
+           deactivate ctrl
+           ui --> crm : show public figures (code, keywords, \ndescription, version and category name)
+           note right: the category name is gettable by the relation @ManyToOne(fetch = FetchType.EAGER)
+       deactivate ui
+       @enduml

@@ -1,0 +1,102 @@
+@startuml
+
+
+class CreatePublicFigureController {
+    + createFigure(code, description, category name, version, keywords): boolean
+}
+
+class AuthorizationService{
++ getCurrentUser() : System User
+}
+
+class RepositoryFactory {
+    + figureRepository(): FigureRepository
+}
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+
+interface FigureRepository {
+  + findAllPublicFigures(): Iterable<Figure>
+    + findAllActiveFigures(): Iterable<Figure>
+    + findByID(figureDTO.getID): Figure
+    + findByCategory(): Iterable<Figure>
+    + findByKeyword(): Iterable<Figure>
+    + findByCategoryAndKeyword(): Iterable<Figure>
+
+}
+
+
+
+class JpaFigureRepository {
+ + findAllPublicFigures(): Iterable<Figure>
+   + findAllActiveFigures(): Iterable<Figure>
+   + findByID(figureDTO.getID): Figure
+   + findByCategory(): Iterable<Figure>
+   + findByKeyword(): Iterable<Figure>
+   + findByCategoryAndKeyword(): Iterable<Figure>
+
+
+}
+
+class InMemoryFigureRepository {
+ + findAllPublicFigures(): Iterable<Figure>
+   + findAllActiveFigures(): Iterable<Figure>
+   + findByID(figureDTO.getID): Figure
+   + findByCategory(): Iterable<Figure>
+   + findByKeyword(): Iterable<Figure>
+   + findByCategoryAndKeyword(): Iterable<Figure>
+
+}
+
+
+ class Figure <<Aggregate Root>> {
+
+    + decommissionFigure()
+
+  }
+
+   class FigureId <<vo>> <<aggregate identifier>>
+    class FigureDescription <<vo>>
+    class FigureVersion <<vo>>
+    class DSLProgram <<vo>>
+    class Report <<vo>>
+    class Keyword <<vo>>
+
+    enum FigureCatalogueStatus <<Enum>> {
+      Active
+      Decommissioned
+    }
+
+      class ExclusivityClause <<vo>>
+      class ExclusivityDate <<vo>>
+
+
+
+  FigureCategory *-- CategoryId
+  FigureCategory *-- CategoryName
+  FigureCategory *-- CategoryDescription
+    Figure --down-> FigureCategory
+
+
+
+PersistenceContext "1" --> "*" RepositoryFactory
+RepositoryFactory "1" --> "*" FigureRepository
+CreatePublicFigureController "1" --> "1" PersistenceContext
+FigureRepository "                1" <|.. "          1" JpaFigureRepository
+FigureRepository "                1" <|.. "          1" InMemoryFigureRepository
+ Figure *-- FigureId
+  Figure *-- FigureDescription
+  Figure *-- FigureVersion
+  Figure --> DSLProgram
+  Figure *-- Report
+  Figure *-- FigureCatalogueStatus
+  Figure --> ExclusivityClause
+  Figure "1" -- "*" Keyword
+  ExclusivityClause *-- ExclusivityDate
+  FigureRepository "1" --> "*" Figure
+CreatePublicFigureController "1" --> "1" FigureRepository
+CreatePublicFigureController "1" --> "1" AuthorizationService
+@enduml

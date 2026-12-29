@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" width="200" height="120">
+  <!-- Drone Body (center circle) -->
+  <circle cx="100" cy="40" r="12" fill="#00d4aa" stroke="#00d4aa" stroke-width="2"/>
+  
+  <!-- Drone Arms -->
+  <line x1="70" y1="25" x2="88" y2="32" stroke="#00d4aa" stroke-width="3" stroke-linecap="round"/>
+  <line x1="130" y1="25" x2="112" y2="32" stroke="#00d4aa" stroke-width="3" stroke-linecap="round"/>
+  <line x1="70" y1="55" x2="88" y2="48" stroke="#00d4aa" stroke-width="3" stroke-linecap="round"/>
+  <line x1="130" y1="55" x2="112" y2="48" stroke="#00d4aa" stroke-width="3" stroke-linecap="round"/>
+  
+  <!-- Propellers -->
+  <circle cx="65" cy="20" r="4" fill="none" stroke="#00d4aa" stroke-width="2"/>
+  <circle cx="135" cy="20" r="4" fill="none" stroke="#00d4aa" stroke-width="2"/>
+  <circle cx="65" cy="60" r="4" fill="none" stroke="#00d4aa" stroke-width="2"/>
+  <circle cx="135" cy="60" r="4" fill="none" stroke="#00d4aa" stroke-width="2"/>
+  
+  <!-- Propeller blades -->
+  <line x1="61" y1="16" x2="69" y2="24" stroke="#00d4aa" stroke-width="2" stroke-linecap="round"/>
+  <line x1="69" y1="16" x2="61" y2="24" stroke="#00d4aa" stroke-width="2" stroke-linecap="round"/>
+  
+  <line x1="131" y1="16" x2="139" y2="24" stroke="#00d4aa" stroke-width="2" stroke-linecap="round"/>
+  <line x1="139" y1="16" x2="131" y2="24" stroke="#00d4aa" stroke-width="2" stroke-linecap="round"/>
+  
+  <line x1="61" y1="56" x2="69" y2="64" stroke="#00d4aa" stroke-width="2" stroke-linecap="round"/>
+  <line x1="69" y1="56" x2="61" y2="64" stroke="#00d4aa" stroke-width="2" stroke-linecap="round"/>
+  
+  <line x1="131" y1="56" x2="139" y2="64" stroke="#00d4aa" stroke-width="2" stroke-linecap="round"/>
+  <line x1="139" y1="56" x2="131" y2="64" stroke="#00d4aa" stroke-width="2" stroke-linecap="round"/>
+  
+  <!-- Text "Shodrone" -->
+  <text x="100" y="92" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="white" text-anchor="middle">Shodrone</text>
+  
+  <!-- Text "SDRONE" -->
+  <text x="100" y="110" font-family="Arial, sans-serif" font-size="12" font-weight="normal" fill="#00d4aa" text-anchor="middle" letter-spacing="2px">S D R O N E</text>
+</svg> 

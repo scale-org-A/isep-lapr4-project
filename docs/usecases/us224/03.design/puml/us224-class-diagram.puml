@@ -1,0 +1,120 @@
+@startuml
+
+package UI{
+class DisableCustomerRepresentativeUI{
+    - DisableCustomerRepresentativeController ctrl
+    + displayListCustomerRepresentatives()
+    + doDisableCustomerRepresentative()
+}
+}
+
+package Controller{
+class DisableCustomerRepresentativeController {
+    - CustomerRepresentativeRepository customerRepRepository
+    - CustomerRepresentativeDTOMapper repMapper
+    + listCustomerRepresentatives()
+    + disableCustomerRepresentative(representativeId)
+}
+}
+
+package Repository{
+class RepositoryFactory {
+    + customerRepresentativeRepository(): CustomerRepresentativeRepository
+}
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+interface CustomerRepresentativeRepository {
+    + findAllCustomerRepresentatives()
+    + findCustomerRepresentativebyId(representativeID)
+    + saveDisabledCustomerRepresentative(customerRepresentative)
+}
+
+class JpaCustomerRepresentativeRepository {
+    + findAllCustomerRepresentatives()
+    + findCustomerRepresentativebyId(representativeID)
+    + saveDisabledCustomerRepresentative(customerRepresentative)
+}
+
+class InMemoryCustomerRepresentativeRepository {
+    + findAllCustomerRepresentatives()
+    + findCustomerRepresentativebyId(representativeID)
+    + saveDisabledCustomerRepresentative(customerRepresentative)
+}
+}
+
+package Domain{
+class CustomerRepresentative{
+    + CustomerRepresentative(representativeName, representativePassword, representativePosition, representativeStatus, representativeEmail, representativePhoneNumber)
+    + disableCustomerRepresentative()
+}
+
+class CustomerRepresentativeDTO {
+    - representativeID: ID
+    - representativeName: Name
+    - representativePassword: Password
+    - representativePosition: Position
+    - representativeStatus: RepresentativeStatus
+    - representativeEmail: Email
+    - representativePhoneNumber: PhoneNumber
+    + CustomerRepresentativeDTO(representativeID, representativeName, representativePassword, representativePosition, representativeStatus, representativeEmail, representativePhoneNumber)
+}
+
+class CustomerRepresentativeDTOMapper {
+    + create(dto: CustomerRepresentativeDTO, customerRepresentative: CustomerRepresentative)
+    + toDTOlist(customerRepresentativesList)
+}
+
+
+class RepresentativeId <<vo>> <<Aggregate Identifier>>{
+}
+class RepresentativeName <<vo>> {
+}
+
+class RepresentativePassword <<vo>> {
+}
+
+class RepresentativePosition <<vo>> {
+
+}
+
+class RepresentativeStatus <<vo>> {
+
+}
+
+class RepresentativeEmail <<vo>> {
+
+}
+
+class RepresentativePhoneNumber <<vo>> {
+
+}
+
+enum RepresentativeStatus {
+    Active
+    Disabled
+}
+}
+
+
+DisableCustomerRepresentativeUI --left> DisableCustomerRepresentativeController
+DisableCustomerRepresentativeController "1" --> "1" CustomerRepresentativeRepository
+PersistenceContext "1" --> "*" RepositoryFactory
+RepositoryFactory "1" --> "*" CustomerRepresentativeRepository
+DisableCustomerRepresentativeController "1" --down> "1" PersistenceContext
+CustomerRepresentativeRepository "                1" <|.. "          1" JpaCustomerRepresentativeRepository: implements
+CustomerRepresentativeRepository "                1" <|.. "          1" InMemoryCustomerRepresentativeRepository: implements
+DisableCustomerRepresentativeController "1" --up> "1" CustomerRepresentativeDTOMapper
+CustomerRepresentative "1" --> "1" CustomerRepresentativeDTO
+CustomerRepresentativeDTOMapper "1" --> "1" CustomerRepresentativeDTO
+
+CustomerRepresentative *-- RepresentativeName
+CustomerRepresentative *-- RepresentativeEmail
+CustomerRepresentative *-- RepresentativePassword
+CustomerRepresentative *-- RepresentativeStatus
+CustomerRepresentative *-- RepresentativePhoneNumber
+CustomerRepresentative *-- RepresentativePosition
+CustomerRepresentative *-- RepresentativeId
+@enduml

@@ -1,0 +1,75 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+package SHOWPROPOSAL <<Aggregate>> {
+  class ShowProposal <<Aggregate Root>> {
+    + getShowRequest(): ShowRequest
+    + acceptProposal()
+    + rejectProposal()
+  }
+  class ShowProposalId <<vo>> <<aggregate identifier>>
+  enum ShowProposalStatus <<Enum>> {
+    ACCEPTED
+  }
+
+  ShowProposal *-- ShowProposalId
+  ShowProposal *-- ShowProposalStatus
+  ShowProposal --up-> ShowRequest
+}
+
+package SHOWREQUEST <<Aggregate>> {
+  class ShowRequest <<Aggregate Root>> {
+    + getCustomer(): Customer
+    + getDate(): ShowDate
+  }
+  class ShowRequestId <<vo>> <<aggregate identifier>>
+  class ShowDate <<vo>>
+  class ShowPlace <<vo>>
+  class ShowDuration <<vo>>
+  class NumberOfDrones <<vo>>
+  class ShowDescription <<vo>>
+
+  ShowRequest *-- ShowRequestId
+  ShowRequest *-- ShowDate
+  ShowRequest *-- ShowPlace
+  ShowRequest *-- ShowDuration
+  ShowRequest *-- NumberOfDrones
+  ShowRequest *-- ShowDescription
+  ShowRequest --up-> Customer
+}
+
+package CUSTOMER <<Aggregate>> {
+  class Customer <<Aggregate Root>> {
+    + registerCustomer()
+  }
+  class CustomerId <<vo>> <<aggregate identifier>>
+  class Name <<vo>>
+  class VAT <<vo>>
+  class Address <<vo>>
+  enum CustomerType <<Enum>> {
+    Deleted
+    Infringement
+    Created
+    Regular
+    VIP
+  }
+  class CustomerRepresentative <<Entity>> {
+    + repId: RepresentativeId
+    + email: Email
+    + getCustomer(): Customer
+  }
+  class RepresentativeId <<vo>>
+  class Email <<vo>>
+
+  Customer *-- CustomerId
+  Customer *-- Name
+  Customer *--up- VAT
+  Customer *--down- Address
+  Customer *--up- CustomerType
+  Customer "1" -- "*" CustomerRepresentative
+}
+
+@enduml

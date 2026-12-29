@@ -1,0 +1,101 @@
+@startuml
+
+package UI {
+    interface AbstractUI {
+    }
+
+    class EditFigureCategoryUI {
+        - ctrl: EditFigureCategoryController
+        + doShow(): boolean
+        + headline(): String
+    }
+}
+
+package Controller {
+    class EditFigureCategoryController {
+        - editSvc: EditFigureCategoryService
+        - listSvc: ListFigureCategoryDTOService
+        + listFigureCategoryDTOs(): Iterable<FigureCategoryDTO>
+        + editDescription(name: String, newDescription: String): FigureCategory
+    }
+}
+
+package Services {
+    class AuthorizationService {
+        + ensureAuthenticatedUserHasAnyOf(roles: Roles...)
+    }
+    class PersistenceContext {
+        - theFactory: RepositoryFactory
+        + repositories(): RepositoryFactory
+    }
+    class EditFigureCategoryService {
+        - authz: AuthorizationService
+        - repo: FigureCategoryRepository
+        + editDescription(currentName: String, newDescription: String): FigureCategory
+    }
+    class ListFigureCategoryDTOService {
+        - authz: AuthorizationService
+        - repo: FigureCategoryRepository
+        + allFigureCategories(): Iterable<FigureCategoryDTO>
+    }
+}
+
+package Repository {
+    interface RepositoryFactory {
+        + categories(): FigureCategoryRepository
+    }
+    class JpaRepositoryFactory {
+        + categories(): FigureCategoryRepository
+    }
+    interface FigureCategoryRepository {
+        + findAll(): Iterable<FigureCategory>
+        + findByName(name: FigureCategoryName): Optional<FigureCategory>
+        + save(cat: FigureCategory): FigureCategory
+    }
+    class JpaFigureCategoryRepository {
+        + findAll(): Iterable<FigureCategory>
+        + findByName(name: FigureCategoryName): Optional<FigureCategory>
+        + save(cat: FigureCategory): FigureCategory
+    }
+}
+
+package Domain {
+    class FigureCategory {
+        - name: FigureCategoryName
+        - description: String
+        + editDescription(newDescription: String)
+        + toDTO(): FigureCategoryDTO
+    }
+    class FigureCategoryName {
+        - value: String
+        + valueOf(name: String): FigureCategoryName
+    }
+    enum Roles {
+        SHOW_DESIGNER
+        POWER_USER
+    }
+}
+
+' Relationships
+EditFigureCategoryUI "1" -up-> "1" AbstractUI                 : implements
+EditFigureCategoryUI "1" --> "1" EditFigureCategoryController : has
+
+EditFigureCategoryController "1" --> "1" ListFigureCategoryDTOService : uses
+EditFigureCategoryController "1" --> "1" EditFigureCategoryService    : uses
+
+EditFigureCategoryService "1" --> "1" PersistenceContext      : uses
+EditFigureCategoryService "1" --> "1" AuthorizationService    : uses
+EditFigureCategoryService "1" --> "1" FigureCategoryRepository : uses
+
+ListFigureCategoryDTOService "1" --> "1" PersistenceContext      : uses
+ListFigureCategoryDTOService "1" --> "1" AuthorizationService    : uses
+
+PersistenceContext "1" --> "1" RepositoryFactory           : creates
+
+JpaRepositoryFactory "1" -up-> "1" RepositoryFactory          : implements
+JpaRepositoryFactory "1" --> "1" JpaFigureCategoryRepository   : creates
+
+JpaFigureCategoryRepository "1" -up-> "1" FigureCategoryRepository : implements
+JpaFigureCategoryRepository "1" --> "*" FigureCategory         : loads
+
+@enduml

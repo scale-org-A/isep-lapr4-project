@@ -1,0 +1,30 @@
+@startuml US212-SSD
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Templates for SHow Proposal
+
+autonumber
+
+actor "CRM Collaborator" as CRM
+participant ":System" as SYS
+
+activate CRM
+
+CRM -> SYS: asks to configure a template of a show proposal
+activate SYS
+
+SYS --> CRM: aks for the show proposal
+
+CRM -> SYS: inserts new template
+
+SYS -> SYS: validates the template
+
+SYS --> CRM: displays an (in)successfull message
+deactivate SYS
+
+
+
+deactivate CRM
+@enduml

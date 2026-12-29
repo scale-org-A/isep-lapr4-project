@@ -1,0 +1,114 @@
+@startuml
+
+actor CRMCollaborator as crm
+
+participant ListCustomerRepresentativeUI as ui <<presentation>>
+participant ListCustomerRepresentativeController as ctrl <<application>>
+participant ListCustomerRepresentativeService as service <<service>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database CustomerRepresentativeRepository as repRepo <<repository>>
+database CustomerRepository as customerRepo <<repository>>
+participant CustomerDTOMapper as customermapper
+participant CustomerDTO as customerdto
+participant CustomerRepresentativeDTOMapper as repmapper
+participant CustomerRepresentativeDTO as repdto
+
+activate crm
+crm --> ui : enter
+activate ui
+    'creation of elements
+    ui --> ctrl **: create
+    activate ctrl
+    ctrl --> service**: create
+
+    activate service
+    service --> customermapper**: create
+    service --> repmapper**: create
+    service --> persistence : repositories()
+    activate persistence
+
+    persistence --> factory **: create
+    persistence --> service : factory
+    deactivate persistence
+
+    service --> factory : customerRepository()
+    activate factory
+    factory --> customerRepo **: create
+    factory --> service : customerRepo
+    deactivate factory
+
+    service --> factory : customerRepresentativeRepository()
+    activate factory
+    factory --> repRepo** : create
+    factory --> service : repRepo
+    deactivate factory
+
+    'initial interaction between ui and crm
+    ui-->crm: asks for the customer
+    ui --> ctrl : listCustomers()
+
+    'get the list to select
+    ctrl --> service: listCustomers()
+    service --> customerRepo : findAllCustomers()
+    activate customerRepo
+    customerRepo --> service : customersList
+    deactivate customerRepo
+
+    'do the conversion to dto
+    service --> customermapper : toDTOlist(customersList)
+        deactivate service
+        activate customermapper
+            loop for each customer in customersList
+                customermapper --> customerdto : CustomerDTO = toDTO(customer)
+                    activate customerdto
+                    deactivate customerdto
+            end loop
+            customermapper --> service : customerDTOList
+            activate service
+        deactivate customermapper
+        service --> ctrl : customerDTOList
+            ctrl --> ui : customerDTOList
+            deactivate ctrl
+
+
+
+    'second interaction of ui and crm
+    ui --> crm : show list of customers
+    crm-->ui: selects customer
+    ui --> ctrl : listCustomerRepresentative(customerId)
+    activate ctrl
+    ctrl --> service: listCustomerRepresentative(customerId)
+
+    'get all the representatives of that customer
+    service --> customerRepo: listCustomerRepresentative(customerId)
+    activate customerRepo
+    customerRepo --> service: customerRepresentativesList
+    deactivate customerRepo
+
+    'get all the active ones
+    service --> repRepo: findAllActiveRepresentativesFromList(customerRepresentativesList)
+    note right of repRepo: if RepStatus=='Active'
+    activate repRepo
+    repRepo --> service: representativesList
+    deactivate repRepo
+    'do the conversion
+    service --> repmapper : toDTOlist(reprsentativesList)
+            deactivate service
+            activate repmapper
+                loop for each representative in representativesList
+                    repmapper --> repdto : CustomerRepresentativeDTO = toDTO(representativesList)
+                        activate repdto
+                        deactivate repdto
+                end loop
+                repmapper --> service : representativesDTOList
+                activate service
+                deactivate repmapper
+
+    service --> ctrl: customerRepresentativeDTOList
+    deactivate service
+    ctrl --> ui : customerRepresentativeDTOList
+    deactivate ctrl
+    ui --> crm : show active customer representatives of the customer
+    deactivate ui
+@enduml

@@ -1,0 +1,55 @@
+@startuml
+actor "Show Designer" as User
+participant ToggleActivationFigureCategoryUI as UI <<presentation>>
+participant ToggleActivationFigureCategoryController as Controller <<application>>
+participant ToggleActivationFigureCategoryService as Service <<application>>
+participant AuthorizationService as Authz <<application>>
+participant PersistenceContext as Context <<application>>
+database JpaFigureCategoryRepository as Repository <<repository>>
+participant FigureCategory as Domain <<domain>>
+
+== Toggle Activation ==
+activate User
+User -> UI : ask to activate/inactivate figure category
+activate UI
+UI -> Controller : toggleActivation(selectedName)
+activate Controller
+
+Controller -> Service : toggle(selectedName)
+activate Service
+
+Service -> Authz : ensureAuthenticatedUserHasAnyOf(Roles.SHOW_DESIGNER, POWER_USER)
+activate Authz
+Authz --> Service : OK
+deactivate Authz
+
+Service -> Context : repositories()
+activate Context
+
+Context --> Service : repository
+deactivate Context
+
+Service -> Repository : findByName(FigureCategoryName.valueOf(selectedName))
+activate Repository
+Repository --> Service : Optional〈FigureCategory〉
+deactivate Repository
+
+Service -> Domain : toggleActive()
+activate Domain
+Domain --> Service : updated FigureCategory
+deactivate Domain
+
+Service -> Repository : save(updated FigureCategory)
+activate Repository
+Repository --> Service : saved FigureCategory
+deactivate Repository
+
+Service --> Controller : return updated FigureCategory
+deactivate Service
+Controller --> UI : display success
+deactivate Controller
+
+UI -> User : show updated status
+deactivate UI
+deactivate User
+@enduml

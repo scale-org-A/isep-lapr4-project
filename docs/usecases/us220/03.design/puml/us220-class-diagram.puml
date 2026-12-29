@@ -1,0 +1,88 @@
+@startuml
+package UI{
+    interface AbstractUI{
+
+    }
+    class AddCustomerUI{
+        -ctrl AddCustomerController
+        +doShow()
+    }
+}
+package Controller{
+    class AddCustomerController {
+        -builder CustomerBuilder
+        +registerCustomer()
+    }
+}
+package Services{
+    interface DomainFactory<Customer>{
+
+    }
+    class CustomerBuilder{
+        -customer Customer
+        +CustomerBuilder()
+        +withName()
+        +withCustomerName()
+        +withCustomerID()
+        +withCustomerAddress()
+        +withCustomerType()
+        +withCustomerVAT()
+        +build()
+    }
+    class PersistenceContext{
+        -LOGGER Logger
+        -theFactory RepositoryFactory
+        +PersistenceContext()
+        +repositories()
+    }
+}
+package Repository{
+    interface RepositoryFactory{
+        +customers()
+    }
+    class JpaRepositoryFactory{
+        +customers()
+    }
+    class JpaCustomerRepository{
+        +save()
+    }
+    interface CustomerRepository{
+
+    }
+}
+package Domain{
+    class Customer{
+        + Customer(Name, VAT, Address, CustomerType)
+        - customerName: CustomerName
+        - customerID: ID
+        - customerAddress: Address
+        - customerType: CustomerType
+        - customerVAT: VAT
+        - representatives: List<CustomerRepresentative>
+    }
+    enum CustomerType{
+        - Deleted
+        - Infringement
+        - Created
+        - Regular
+        - VIP
+    }
+}
+
+AddCustomerUI "1" -up-> "1" AbstractUI : implements
+AddCustomerUI "1" -up-> "1" AddCustomerController : have
+AddCustomerController "1" -up-> "1" CustomerBuilder : creates
+AddCustomerController "1" -up-> "1" PersistenceContext : contacts
+AddCustomerController "1" -up-> "1" CustomerRepository : have
+PersistenceContext "1" -up-> "1" RepositoryFactory : creates
+
+JpaRepositoryFactory "1" -up-> "1" RepositoryFactory : implements
+JpaRepositoryFactory "1" -up-> "1" JpaCustomerRepository : creates
+JpaCustomerRepository "1" -up-> "1" CustomerRepository : implements
+
+Customer "1" -up-> "1" CustomerType : have
+JpaCustomerRepository "1" -up-> "*" Customer : saves
+CustomerBuilder "1" -up-> "1" Customer : creates
+CustomerBuilder "1" -up-> "1" DomainFactory : extends
+
+@enduml

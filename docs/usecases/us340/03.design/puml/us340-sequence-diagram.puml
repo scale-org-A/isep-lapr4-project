@@ -1,0 +1,137 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Design Sequence Diagram - DSL File Validation Implementation
+
+autonumber
+
+actor "Drone Tech" as DroneTech
+participant ":MainMenu" as Menu
+participant ":ValidateDSLUI" as UI
+participant ":JFileChooser" as FileChooser
+participant ":Files" as Files
+participant ":ValidateDSLController" as Controller
+participant ":AuthorizationService" as AuthService
+participant ":ValidateDSLService" as Service
+participant ":GrammarContext" as Context
+participant ":ANTLRGrammarToolsFactory" as Factory
+participant ":DSLValidatorParser" as Parser
+participant ":DSLExecutionVisitor" as Visitor
+participant ":DSLExecutionContext" as ExecutionContext
+
+activate DroneTech
+
+== Menu Navigation ==
+DroneTech -> Menu : selects VALIDATE_DSL_OPTION (7)
+activate Menu
+Menu -> UI** : new ValidateDSLUI()
+activate UI
+Menu -> UI : doShow()
+UI -> UI : displays DSL validation header
+deactivate Menu
+
+== File Selection ==
+UI -> UI : validateDSLFromFile()
+UI -> FileChooser** : new JFileChooser()
+activate FileChooser
+UI -> FileChooser : setDialogTitle("Select DSL File to Validate")
+UI -> FileChooser : setFileSelectionMode(FILES_ONLY)
+UI -> FileChooser : addChoosableFileFilter(dslFilter)
+UI -> FileChooser : showOpenDialog(null)
+FileChooser --> UI : APPROVE_OPTION
+UI -> FileChooser : getSelectedFile()
+FileChooser --> UI : selectedFile
+deactivate FileChooser
+
+== File Processing ==
+UI -> UI : processSelectedFile(selectedFile)
+UI -> Files : exists(path)
+activate Files
+Files --> UI : true
+UI -> Files : isReadable(path)
+Files --> UI : true
+UI -> Files : readString(path)
+Files --> UI : dslContent
+UI -> Files : size(path)
+Files --> UI : fileSize
+deactivate Files
+
+== DSL Validation ==
+UI -> Controller : performCompleteValidation(dslContent)
+activate Controller
+
+ref over Controller : **(/reference_sds/Authorization)** Authorization Drone Tech 
+
+Controller -> Service : validateDSLContent(dslContent)
+activate Service
+
+Service -> Context : grammarTools()
+activate Context
+Context --> Service : ANTLRGrammarToolsFactory
+deactivate Context
+
+Service -> Factory : getDSLValidator()
+activate Factory
+Factory --> Service : DSLValidatorParser
+deactivate Factory
+
+Service -> Parser : validateDSL(dslContent)
+activate Parser
+
+Parser -> Visitor : reset()
+activate Visitor
+Visitor -> ExecutionContext** : new DSLExecutionContext()
+activate ExecutionContext
+Visitor -> Visitor : clear commandCounts
+Visitor --> Parser : visitor reset
+deactivate Visitor
+
+Parser -> Visitor : processDSLScript(dslContent)
+activate Visitor
+Visitor -> ExecutionContext : processAST()
+activate ExecutionContext
+ExecutionContext -> ExecutionContext : validateSyntax()
+ExecutionContext -> ExecutionContext : validateSemantics()
+ExecutionContext --> Visitor : validation results
+deactivate ExecutionContext
+Visitor --> Parser : DSLExecutionContext
+deactivate Visitor
+
+Parser -> Visitor : getCommandCounts()
+activate Visitor
+Visitor --> Parser : Map<String, Integer>
+deactivate Visitor
+
+Parser -> Parser : createResultMessage(context, commandCounts)
+Parser --> Service : DSLValidationResult(isValid, message, context, commandCounts)
+deactivate Parser
+
+Service -> Service : extract validation results using reflection
+Service --> Controller : DetailedValidationResult(isValid, message, errors, warnings, commandCounts)
+deactivate Service
+
+Controller --> UI : DetailedValidationResult
+deactivate Controller
+
+== Result Display ==
+UI -> UI : displayValidationResults(result)
+UI -> UI : display validation status with visual indicators
+UI -> UI : display validation message
+UI -> UI : display command counts per figure
+UI -> UI : display errors list (if any)
+UI -> UI : display warnings list (if any)
+UI -> UI : display success/failure summary
+
+UI --> DroneTech : formatted validation results with statistics
+UI -> DroneTech : "Press Enter to continue..."
+DroneTech -> UI : presses Enter
+
+UI --> DroneTech : returns to main menu
+deactivate UI
+deactivate ExecutionContext
+
+deactivate DroneTech
+
+@enduml

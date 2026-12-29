@@ -1,0 +1,88 @@
+@startuml
+actor "Show Designer" as User 
+participant AddFigureCategoryUI as UI <<presentation>>
+participant AddFigureCategoryController as Controller <<application>>
+participant AddFigureCategoryService as Service <<application>>
+participant TransactionalContext as TxTx <<application>>
+database JpaFigureCategoryRepository as Repository <<repository>>
+participant AuthorizationService as Authz <<application>>
+participant FigureCategory as Domain <<domain>>
+
+== Add Figure Category Flow ==
+
+activate User
+User -> UI : Ask to add a new figure category
+activate UI
+
+UI -> User : Request name and description
+deactivate UI
+User -> UI : Provide name and description
+activate UI
+UI -> Controller : addFigureCategory(name, description)
+activate Controller
+
+Controller -> Service : add(name, description)
+activate Service
+
+
+Service -> Authz : ensureAuthenticatedUserHasAnyOf(Roles.SHOW_DESIGNER, POWER_USER)
+activate Authz
+Authz --> Service : OK
+deactivate Authz
+
+Service -> Domain : new FigureCategory(name, description)
+activate Domain
+Domain --> Service : Return newCat
+deactivate Domain
+
+Service -> Repository : save(newCat)
+activate Repository
+Repository --> Service : Return savedCat
+deactivate Repository
+
+Service -> TxTx : commit()
+alt Successful addition
+    TxTx --> Service : Transaction committed
+    deactivate TxTx
+
+    Service --> Controller : Return savedCat
+    deactivate Service
+
+    Controller --> UI : Success
+    deactivate Controller
+
+    UI --> User : Display success message
+else Category already exists
+    Repository --> Service : Throw PersistenceException
+    Service -> TxTx : rollback()
+    activate TxTx
+    TxTx --> Service : Transaction rolled back
+    deactivate TxTx
+
+    Service --> Controller : Throw FigureCategoryAlreadyExistsException
+    deactivate Service
+
+    Controller --> UI : Error message
+    deactivate Controller
+    UI --> User : Display Error message
+    deactivate UI
+
+else Other Reason for Insuccessful addition
+    Repository --> Service : Throw PersistenceException
+    Service -> TxTx : rollback()
+    activate TxTx
+    TxTx --> Service : Transaction rolled back
+    deactivate TxTx
+
+    Service --> Controller : Throw Error
+    deactivate Service
+
+    Controller --> UI : Error message
+    deactivate Controller
+    UI --> User : Display Error message
+    deactivate UI
+end
+
+
+deactivate User
+@enduml

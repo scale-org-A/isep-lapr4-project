@@ -1,0 +1,69 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+skinparam class {
+    BackgroundColor<<Entity>> Moccasin
+    BackgroundColor<<value object>> Azure
+    BackgroundColor<<Event>> MediumAquaMarine
+    BackgroundColor<<Service>> MistyRose
+    ArrowColor DarkSlateGrey
+}
+
+skinparam package {
+    BackgroundColor Azure
+    packageLayout grid
+    packageColumn 2
+}
+
+
+' ------------------- FIGURECATEGORY AGGREGATE -------------------
+package FIGURECATEGORY <<Aggregate>> {
+  class FigureCategory <<AggregateRoot>> {
+    - active
+    + activate()
+    + inactivate()
+    + editDescription()
+    + isActive()
+  }
+
+  class FigureCategoryName <<vo>> {
+   
+  }
+
+  class FigureCategoryDescription <<vo>> {
+   
+  }
+
+  class FigureCategoryCreatedAt <<vo>> {
+    
+  }
+
+  class FigureCategoryLastModified <<vo>> {
+   
+  }
+
+  FigureCategory *-- FigureCategoryName
+  FigureCategory *-- FigureCategoryDescription
+  FigureCategory *-- FigureCategoryCreatedAt
+  FigureCategory *-- FigureCategoryLastModified
+}
+
+
+' ------------------- SHOWDESIGNER AGGREGATE -------------------
+  class ShowDesigner {
+    }
+
+  note right: this class will not be implemented, is just a\n representation of a system user's role
+
+
+' ----- Relações-----
+
+ShowDesigner --> FigureCategory : add
+
+
+
+
+@enduml

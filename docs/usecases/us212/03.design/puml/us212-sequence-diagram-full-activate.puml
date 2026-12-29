@@ -1,0 +1,77 @@
+@startuml
+actor Admin
+participant ActivateUserUI as UI <<presentation>>
+participant ActivateUserController as AController <<application>>
+participant AuthorizationService as Auth <<service>>
+participant UserManagementService as UMS <<service>>
+database UserRepository as UR <<repository>>
+participant SystemUser as SU <<domain>>
+
+
+== Activate User Flow ==
+
+
+Admin --> UI : Request deactivated users
+activate UI
+
+UI --> AController : deactivatedUsers()
+activate AController
+
+AController --> Auth : ensureAuthenticatedUserHasAnyOf(Role)
+activate Auth
+
+Auth --> AController : Authorized
+deactivate Auth
+
+AController --> UMS : deactivatedUsers()
+activate UMS
+
+UMS --> UR : findByActive(false)
+activate UR
+
+UR --> UMS : List<SystemUser>
+deactivate UR
+
+UMS --> AController : List<SystemUser>
+deactivate UMS
+
+AController --> UI : List<SystemUser>
+deactivate AController
+
+UI --> Admin : Display deactivated users
+
+Admin --> UI : activateUser(user)
+
+UI --> AController : activateUser(user)
+activate AController
+
+AController --> Auth : ensureAuthenticatedUserHasAnyOf(Role)
+activate Auth
+
+Auth --> AController : Authorized
+deactivate Auth
+
+AController --> UMS : activateUser(user)
+activate UMS
+
+UMS --> SU : deactivateOn = null
+activate SU
+UMS --> SU : active = true
+deactivate SU
+
+UMS --> UR : save(user)
+activate UR
+
+UR --> UMS : Saved
+deactivate UR
+
+UMS --> AController : Success
+deactivate UMS
+
+AController --> UI : Success
+deactivate AController
+
+UI --> Admin : User activated confirmation
+deactivate UI
+deactivate Admin
+@enduml

@@ -1,0 +1,80 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide circle
+hide methods
+
+package "<<aggregate>>" {
+    class SystemUser {
+        ID
+        Name
+        Email
+        Password
+        PhoneNumber
+        ActiveStatus
+        CreatedOn
+    }
+}
+
+package "<<aggregate>>" {
+    class Admin {
+        ID
+        Name
+        Email
+        Password
+    }
+}
+
+package "<<aggregate>>" {
+    enum Role {
+        - Admin
+        - CRMCollaborator
+        - CRMManager
+        - Customer
+        - DroneTech
+    }
+}
+
+
+package "<<aggregate>>" {
+    class SignupRequest {
+        Username
+        Password
+        Name
+        Email
+        PhoneNumber
+        Role
+    }
+}
+
+package "<<aggregate>>" {
+    class SignupRequestBuilder {
+        withUsername()
+        withPassword()
+        withName()
+        withEmail()
+        withPhoneNumber()
+        withRole()
+    }
+}
+
+Admin "1" -- "*" SystemUser: registers >
+SystemUser "1" -- "1" Role: has >
+SignupRequestBuilder "1" -- "1" SignupRequest: builds >
+SignupRequest "1" -- "1" SystemUser: creates >
+
+note right of SystemUser
+  Email must be from
+  showdrone.com domain
+end note
+
+note right of SignupRequest
+  Represents user
+  registration data
+end note
+
+
+
+@enduml

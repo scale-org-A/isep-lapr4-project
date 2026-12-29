@@ -1,0 +1,40 @@
+@startuml
+
+package "Drone Simulation System" {
+  [Main Process] as Main
+  [Drone Process 1] as Drone1
+  [Drone Process 2] as Drone2
+  [Collision Module] as Collision
+  [Simulation Process] as Simulation
+  
+  database "Movement Scripts" as Scripts
+  database "Log Files" as Logs
+  database "Configuration Files" as Config
+  
+  frame "Shared Memory" as SharedMem
+  
+  Main --> Drone1 : fork
+  Main --> Drone2 : fork
+  Main <--> Drone1 : pipes/signals
+  Main <--> Drone2 : pipes/signals
+  Drone1 <--> Drone2 : collision detection
+  
+  Drone1 --> Collision : uses
+  Drone2 --> Collision : uses
+  
+  Drone1 --> Scripts : reads
+  Drone2 --> Scripts : reads
+  
+  Collision --> Logs : writes
+  
+  Main --> Config : reads
+  Simulation --> Config : reads
+  
+  Main <--> Simulation : coordinates
+  
+  Drone1 --> SharedMem : updates position
+  Drone2 --> SharedMem : updates position
+  Simulation --> SharedMem : reads all positions
+}
+
+@enduml

@@ -1,0 +1,100 @@
+@startuml
+actor User
+participant AddUserUI as UI <<presentation>>
+participant AddUserController as Controller <<application>>
+participant AuthorizationService as Auth <<service>>
+participant UserSession as Session <<domain>>
+participant UserManagementService as UMS <<service>>
+participant SystemUserBuilder as Builder <<application>>
+participant PasswordEncoder as Encoder <<service>>
+participant PasswordPolicy as Policy <<service>>
+database JpaUserRepository as Repository <<repository>>
+participant SystemUser as SUser <<domain>>
+participant Roles as Roles <<domain>>
+
+activate User
+User -> UI : Request to add new user
+activate UI
+
+UI -> Controller : getRolesTypes()
+activate Controller
+
+Controller -> Roles : nonUserValues()
+activate Roles
+
+Roles --> Controller : Return roles for user register
+deactivate Roles
+
+Controller --> UI : Return roles for user register
+deactivate Controller
+
+UI --> User : Request data for new user & show role options
+
+User -> UI : Provide data & select roles
+
+UI -> Controller : addUser(username, password, name, email, roles)
+activate Controller
+
+Controller -> Auth : ensureAuthenticatedUserHasAnyOf(Role...)
+activate Auth
+
+Auth -> Session : verify permissions
+activate Session
+
+Session --> Auth : Permission confirmed
+deactivate Session
+
+Auth --> Controller : Authorization successful
+deactivate Auth
+
+Controller -> UMS : registerNewUser(username, password, name, email, roles)
+activate UMS
+
+UMS -> Builder : new SystemUserBuilder(policy, encoder)
+activate Builder
+
+UMS -> Builder : with(username, password, name, email)
+
+UMS -> Builder : withRoles(roles)
+
+UMS -> Builder : createdOn(Calendar.getInstance())
+
+UMS -> Builder : build()
+
+Builder --> Policy : validatePassword
+activate Policy
+
+Policy --> Builder : Password validated
+deactivate Policy
+
+Builder --> Encoder : encodePassword
+activate Encoder
+
+Encoder --> Builder : Password encoded
+deactivate Encoder
+
+Builder --> SUser : create SystemUser
+activate SUser
+
+SUser --> Builder : User created
+deactivate SUser
+
+Builder --> UMS : Return built SystemUser
+deactivate Builder
+
+UMS --> Repository : save(systemUser)
+activate Repository
+
+Repository --> UMS : User saved successfully
+deactivate Repository
+
+UMS --> Controller : User registration successful
+deactivate UMS
+
+Controller --> UI : User creation successful
+deactivate Controller
+
+UI --> User : Display success message
+deactivate UI
+deactivate User
+@enduml

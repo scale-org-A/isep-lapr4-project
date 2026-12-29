@@ -1,0 +1,33 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Register a Show request
+
+autonumber
+
+actor "CRM Collaborator" as CRM
+participant ":System" as System
+
+activate CRM
+
+CRM -> System : asks to register a show request
+activate System
+
+System --> CRM : shows customer list
+deactivate System
+
+CRM -> System : selects customer
+activate System
+
+System --> CRM : requests data (place, time, duration,\nnumber of drones, description)
+deactivate System
+
+CRM -> System : inserts data
+activate System
+
+System --> CRM : shows an (in)successful message
+deactivate System
+
+@enduml

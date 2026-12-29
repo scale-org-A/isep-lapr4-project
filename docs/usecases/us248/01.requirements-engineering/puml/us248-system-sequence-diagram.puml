@@ -1,0 +1,11 @@
+@startuml
+actor "Show Designer" as User
+participant ":System" as UI
+
+activate User
+User -> UI : ask to activate/inactivate figure category
+activate UI
+UI -> User : show updated status
+deactivate UI
+deactivate User
+@enduml

@@ -1,0 +1,106 @@
+@startuml
+
+actor DroneTech as dt
+
+participant ListDronesFromInventoryUI as ui <<presentation>>
+participant ListDronesFromInventoryController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database DroneRepository as repo <<repository>>
+database DroneModelRepository as drepo <<repository>>
+participant DroneDTOMapper as mapper
+participant DroneModelDTOMapper as dmapper
+participant DroneDTO as dto
+participant DroneModelDTO as ddto
+
+
+
+activate dt
+dt --> ui : enter
+activate ui
+    ui --> ctrl : create
+    activate ctrl
+
+    'creation of components
+    ctrl --> mapper: create
+    activate mapper
+    ctrl --> persistence: repositories()
+    activate persistence
+    deactivate ctrl
+    persistence --> factory: create
+    deactivate mapper
+    activate factory
+    persistence --> ctrl: factory
+    deactivate factory
+    activate ctrl
+    deactivate persistence
+
+    ctrl --> factory: droneRepository()
+    activate factory
+    factory --> repo: create
+    activate repo
+    factory --> ctrl: droneRepository
+    deactivate factory
+
+
+    '1st interaction of ui and dt
+    dt --> ui: asks to list drones
+    ui --> ctrl: listDroneModels()
+
+    'get list to select
+    ctrl --> drepo: findAllDroneModels()
+        drepo --> ctrl: list with all drone models
+        deactivate repo
+
+        'do the conversion to dto
+                ctrl --> dmapper : toDTOlist(dronesList)
+                    deactivate ctrl
+                    activate dmapper
+                        loop for each drone model in droneModelsList
+                            dmapper --> ddto : DroneModelDTO = toDTO(droneModelsList)
+                                activate ddto
+                                deactivate ddto
+                        end loop
+                        dmapper --> ctrl : droneDTOList
+                        activate ctrl
+                    deactivate dmapper
+                        ctrl --> ui : droneModelDTOList
+                        deactivate ctrl
+        deactivate ctrl
+
+
+    ui --> dt: asks to select a model
+    dt --> ui: selects drone model
+
+    'get the list to show to the dt
+    ui --> ctrl: listActiveDronesFromModel(droneModelId)
+    activate ctrl
+    ctrl --> repo: findAllActiveDronesFromModel(droneModelId)
+    activate repo
+    note right of repo: contains all the drones that don't have a disable date and have this model id
+    repo --> ctrl: list with all active drones from the model
+    deactivate repo
+
+    'do the conversion to dto
+            ctrl --> mapper : toDTOlist(dronesList)
+                deactivate ctrl
+                activate mapper
+                    loop for each drone in dronesList
+                        mapper --> dto : DroneDTO = toDTO(dronesList)
+                            activate dto
+                            deactivate dto
+                    end loop
+                    mapper --> ctrl : droneDTOList
+                    activate ctrl
+                deactivate mapper
+                    ctrl --> ui : droneDTOList
+                    deactivate ctrl
+    deactivate ctrl
+
+
+    ui-->dt: show active drones from the\n chosen model
+    deactivate ui
+
+
+    @enduml
+

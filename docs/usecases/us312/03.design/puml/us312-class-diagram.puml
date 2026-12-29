@@ -1,0 +1,103 @@
+@startuml
+
+package Domain {
+    class ShowProposal {
+        +identity(): ShowProposalId
+        +addFigureAtPosition(figSP: FigureSP, position: int): void
+        +getDroneModels(): Map<DroneModel, Integer>
+        +figureSequence(): List<FigureSP>
+    }
+
+    class Figure {
+        +getDslCode(): String
+        +getDescription(): Description
+    }
+
+    class DSLParsingService {
+        +extractDroneTypes(dslCode: String): List<String>
+    }
+
+    class DroneMapping {
+        +DroneMapping(type: String, quantity: int, model: DroneModel)
+    }
+
+    class DroneModel {
+        +getDroneModelName(): String
+    }
+
+    class FigureSP {
+        +FigureSP(fig: Figure, mappings: List<DroneMapping>)
+    }
+}
+
+package Repository {
+    interface ShowProposalRepository {
+        +findById(id: ShowProposalId): Optional<ShowProposal>
+        +save(proposal: ShowProposal): ShowProposal
+        +findAll(): Iterable<ShowProposal>
+    }
+    interface FigureRepository {
+        +findAllActiveFigures(): Iterable<Figure>
+    }
+    interface RepositoryFactory {
+        +showProposals(): ShowProposalRepository
+        +figure(): FigureRepository
+    }
+}
+
+package Services {
+    class AuthorizationService {
+        +ensureAuthenticatedUserHasAnyOf(Roles...): void
+    }
+    class PersistenceContext {
+        +repositories(): RepositoryFactory
+        +newTransactionalContext(): TransactionalContext
+    }
+    class AddFigureToProposalService {
+        +listActiveFigures(): Iterable<Figure>
+        +listShowProposals(): Iterable<ShowProposal>
+        +addFigureToProposal(
+            proposal: ShowProposal,
+            mappingsByFigure: Map<Figure, List<DroneMapping>>,
+            position: int
+        ): ShowProposal
+    }
+}
+
+package Controller {
+    class AddFigureToProposalController {
+        -service: AddFigureToProposalService
+        +getActiveFigures(): Iterable<Figure>
+        +extractDroneTypes(figure: Figure): List<String>
+        +getAllShowProposals(): Iterable<ShowProposal>
+        +addFigureToShowProposal(
+            proposal: ShowProposal,
+            figure: Figure,
+            typeToQty: Map<String,Integer>,
+            typeToModel: Map<String,DroneModel>,
+            position: int
+        ): ShowProposal
+    }
+}
+
+package UI {
+    class AddFigureToProposalUI {
+        -ctrl: AddFigureToProposalController
+        +doShow(): boolean
+        +headline(): String
+    }
+}
+
+' Relationships
+AddFigureToProposalUI         "1" -- "1" AddFigureToProposalController : uses >
+AddFigureToProposalController "1" -- "1" AddFigureToProposalService    : uses >
+AddFigureToProposalController ..> DSLParsingService                  : uses >
+AddFigureToProposalService    "1" -- "1" AuthorizationService          : uses >
+AddFigureToProposalService    "1" -- "1" PersistenceContext            : uses >
+PersistenceContext           "1" -- "1" RepositoryFactory              : provides >
+RepositoryFactory            "1" -- "1" ShowProposalRepository         : provides >
+RepositoryFactory            "1" -- "1" FigureRepository               : provides >
+AddFigureToProposalService   ..> ShowProposalRepository              : uses >
+AddFigureToProposalService   ..> FigureRepository                    : uses >
+
+@enduml

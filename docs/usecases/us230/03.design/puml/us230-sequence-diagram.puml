@@ -1,0 +1,53 @@
+@startuml
+
+@startuml
+
+actor "CRM Collaborator" as crm
+
+participant RegisterShowRequestUI as ui <<presentation>>
+participant RegisterShowRequestController as ctrl <<application>>
+participant ShowRequest as domain <<domain>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database ShowRequestRepository as repo <<repository>>
+
+activate crm
+crm --> ui : enter
+activate ui
+
+    'creation of elements
+    ui --> ctrl **: create
+    activate ctrl
+
+    ctrl --> persistence : repositories()
+    activate persistence
+
+    persistence --> factory **: create
+    persistence --> ctrl : factory
+    deactivate persistence
+
+    ctrl --> factory : showRequestRepository()
+    activate factory
+    factory --> repo **: create
+    factory --> ctrl : showRequestRepository
+    deactivate factory
+
+    deactivate ctrl
+
+    ui --> crm: asks for the data (place, time, duration,\nnumber of drones, description)
+    crm --> ui: inserts data
+    ui --> ctrl : registerShowRequest(place, time, duration,\nnumber of drones, description)
+    activate ctrl
+
+    '1st: register the representative
+    ctrl --> domain: registerShowRequest(place, time, duration,\nnumber of drones, description)
+    ctrl --> repo: save(showRequest)
+    activate repo
+    repo --> ctrl: created ShowRequest
+    deactivate repo
+    ctrl --> ui : created ShowRequest
+    deactivate ctrl
+    ui --> crm : show message of success
+
+deactivate ui
+@enduml

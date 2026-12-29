@@ -1,0 +1,74 @@
+@startuml
+
+actor CRMCollaborator as crm
+
+participant UI as ui <<presentation>>
+participant SendProposalToCustomerController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database ShowProposalRepository as repo <<repository>>
+
+
+
+activate crm
+crm -> ui : enter
+activate ui
+    ui -> ctrl : create
+   activate ctrl
+        ui -> ctrl : findAllShowProposals()
+
+
+    ctrl -> persistence**: repositories()
+       deactivate ctrl
+
+   activate persistence
+    persistence -> factory**: create
+    persistence --> ctrl: factory
+    activate ctrl
+    deactivate persistence
+
+    ctrl->factory: showProposal()
+        activate factory
+    deactivate ctrl
+
+    factory -> repo**: create
+
+   factory -->ctrl: show proposal repository
+   activate ctrl
+
+        deactivate factory
+
+
+
+           ctrl -> repo: findByStatus(status)
+                note right: gets all the show proposals with status DRAFT
+                activate repo
+                repo --> ctrl : show proposals
+                deactivate repo
+
+     ctrl --> ui: show proposals
+     deactivate ctrl
+        ui --> crm: displays show proposals in DRAFT and asks to choose one
+        crm -> ui: selects a show proposal
+
+             ui -> ctrl : checkIfTested(selectedProposal)
+        activate ctrl
+             note right: checks if testStatus = TESTED_SUCCESSFUL
+             ctrl --> ui: boolean
+             ui -> ctrl: updateProposalDocument(selectedProposal)
+             note right: marks the document as done and saves sent date \n(this is only reached if the boolean returned true)
+
+
+                          deactivate ctrl
+
+
+
+
+                                 deactivate repo
+
+
+           deactivate repo
+           ui --> crm: shows a (in)successfull message of the operation
+
+       deactivate ui
+       @enduml

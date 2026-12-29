@@ -1,0 +1,29 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+package DRONE <<Aggregate>> {
+  class Drone <<Aggregate Root>> {
+    + registerUsage(date: LocalDate, usage: UsageTime)
+    + getTotalUsage(): UsageTime
+    + getUsageRecords(): List<UsageRecord>
+  }
+  class DroneSerialNumber <<vo>> <<aggregate identifier>>
+  class UsageRecord <<Entity>> {
+    + UsageRecord(date: LocalDate, usage: UsageTime)
+    + getDate(): LocalDate
+    + getUsage(): UsageTime
+  }
+  class UsageTime <<vo>> {
+    + UsageTime(hhmm: String)
+    + totalMinutes(): long
+  }
+
+  Drone *-- DroneSerialNumber
+  Drone "1" -- "*" UsageRecord
+  UsageRecord *-- UsageTime
+}
+
+@enduml

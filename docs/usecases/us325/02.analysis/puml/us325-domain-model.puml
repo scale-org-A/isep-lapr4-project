@@ -1,0 +1,28 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+package DRONE_MAINTENANCE <<Aggregate>> {
+  class Drone <<Aggregate Root>> {
+    + getDroneMaintenanceRecords(): List<DroneMaintenanceRecord>
+  }
+  class DroneSerialNumber <<vo>> <<aggregate identifier>>
+  class DroneMaintenanceRecord <<Entity>> {
+    + getDroneMaintenanceDate(): DroneMaintenanceDate
+    + getDroneMaintenanceDescription(): DroneMaintenanceDescription
+    + getMaintenanceType(): MaintenanceType
+  }
+  class DroneMaintenanceDate <<vo>>
+  class DroneMaintenanceDescription <<vo>>
+  class MaintenanceType <<vo>>
+
+  Drone *-- DroneSerialNumber
+  Drone "1" -- "*" DroneMaintenanceRecord
+  DroneMaintenanceRecord *-- DroneMaintenanceDate
+  DroneMaintenanceRecord *-- DroneMaintenanceDescription
+  DroneMaintenanceRecord *-- MaintenanceType
+}
+
+@enduml

@@ -1,0 +1,101 @@
+@startuml
+
+package UI {
+    interface AbstractUI {
+    }
+
+    class AddFigureCategoryUI {
+        - ctrl: AddFigureCategoryController
+        + doShow(): boolean
+        + headline(): String
+    }
+}
+
+package Controller {
+    class AddFigureCategoryController {
+        - service: AddFigureCategoryService
+        + addFigureCategory(name: String, description: String): FigureCategory
+    }
+}
+
+package Services {
+    interface TransactionalContext {
+        + beginTransaction()
+        + commit()
+        + rollback()
+    }
+
+    class PersistenceContext {
+        - theFactory: RepositoryFactory
+        + repositories(): RepositoryFactory
+        + newTransactionalContext(): TransactionalContext
+    }
+
+    class AddFigureCategoryService {
+        - authz: AuthorizationService
+        - txCtx: TransactionalContext
+        - repo: FigureCategoryRepository
+        + add(name: String, description: String): FigureCategory
+    }
+
+    class FigureCategoryAlreadyExistsException {
+        + FigureCategoryAlreadyExistsException(name: String)
+    }
+}
+
+package Repository {
+    interface RepositoryFactory {
+        + categories(): FigureCategoryRepository
+        + categories(ctx: TransactionalContext): FigureCategoryRepository
+    }
+
+    class JpaRepositoryFactory {
+        + categories(): FigureCategoryRepository
+        + categories(ctx: TransactionalContext): FigureCategoryRepository
+    }
+
+    interface FigureCategoryRepository {
+        + save(cat: FigureCategory): FigureCategory
+    }
+
+    class JpaFigureCategoryRepository {
+        + save(cat: FigureCategory): FigureCategory
+    }
+}
+
+package Domain {
+    class FigureCategory {
+        - name: String
+        - description: String
+        + FigureCategory(name: String, description: String)
+        + editDescription(newDescription: String)
+    }
+
+    enum Roles {
+        SHOW_DESIGNER
+        POWER_USER
+    }
+}
+
+' Relationships
+AddFigureCategoryUI "1" -up-> "1" AbstractUI        : implements
+AddFigureCategoryUI "1" --> "1" AddFigureCategoryController : has
+
+AddFigureCategoryController "1" --> "1" AddFigureCategoryService : uses
+
+AddFigureCategoryService "1" --> "1" PersistenceContext      : contacts
+AddFigureCategoryService "1" --> "1" TransactionalContext    : creates
+AddFigureCategoryService "1" --> "1" FigureCategoryRepository : uses
+AddFigureCategoryService "1" --> "1" FigureCategoryAlreadyExistsException : throws
+
+PersistenceContext "1" --> "1" RepositoryFactory           : creates
+
+JpaRepositoryFactory "1" -up-> "1" RepositoryFactory       : implements
+JpaRepositoryFactory "1" --> "1" JpaFigureCategoryRepository : creates
+
+JpaFigureCategoryRepository "1" -up-> "1" FigureCategoryRepository : implements
+JpaFigureCategoryRepository "1" --> "*" FigureCategory      : saves
+
+FigureCategoryAlreadyExistsException -[hidden]- FigureCategory
+
+@enduml

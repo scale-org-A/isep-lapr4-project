@@ -1,0 +1,27 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - List drones in the inventory Success Scenario
+
+autonumber
+
+actor "Drone Tech" as DT
+participant ":System" as System
+
+activate DT
+
+DT -> System : asks to list drones
+activate System
+
+System --> DT : requests to select a drone model
+deactivate System
+
+DT -> System : selects a model.
+activate System
+
+System --> DT : shows all data and displays operation success
+deactivate System
+
+@enduml

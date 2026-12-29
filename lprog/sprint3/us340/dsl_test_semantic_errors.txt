@@ -1,0 +1,21 @@
+DSL version 1.1.23;
+
+DroneType droneTypeA;
+
+Position aPos = (0,0,0);
+Velocity aVelocity = 6;
+Distance aRadius = 19;
+
+Circle aCircle(aPos,undefinedRadius,droneTypeA);
+Rectangle aRectangle(aPos,aRadius,aRadius,droneTypeA);
+
+before
+   aCircle.lightsOn(GREEN);
+   aRectangle.lightsOn(RED);
+endbefore
+
+pause(-5);
+
+after
+    aCircle.move(aPos,aVelocity);
+endafter 

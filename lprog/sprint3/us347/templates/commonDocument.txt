@@ -1,0 +1,36 @@
+Dear Sirs,
+STARTNAME Companhia flor ENDNAME
+STARTADDRESS Avenida dos Aliados, Porto, Porto, 4405-905, Portugal ENDADDRESS
+STARTVAT PT123123123 ENDVAT
+
+Reference STARTREF 8688ce3c-f8ad-4911-a08b-e84b40d21561 ENDREF / STARTDATE 2025-06-16 ENDDATE
+Show Proposal
+
+Shodrone is pleased to submit for your consideration a proposal for the execution of an aerial show with drones, as described below.
+Shodrone is a company that prioritizes safety, which is why it uses the most advanced AI technology to support the development of its shows, with all shows being previously and carefully tested/simulated with AI-Test© technology before being presented to the client. In the link STARTURL uploads/videos/19085078-54f5-44b5-9070-3d4aefe13764.mp4 ENDURL there is a video with a simulation of the proposed show.
+
+With the application of AI-Test©, a Shodrone exclusive, we are confident in offering liability insurance in the amount of STARTPRICE 200.0 ENDPRICE for the show. Detailed show data is presented in the attachment.
+
+Being certain that we will be the target of your preference.
+
+We subscribe at your disposal.
+
+Best regards,
+
+STARTNAME Gabriela Teixeira ENDNAME
+CRM Manager
+
+[page break]
+
+Attachment – Show Details STARTREF 8688ce3c-f8ad-4911-a08b-e84b40d21561 ENDREF
+
+Location – STARTADDRESS Rua da alegria, Porto, Porto, 4405-956, Portugal ENDADDRESS
+Date – STARTDATE 2025-06-16 ENDDATE
+Time – STARTTIME 10:36 ENDTIME
+Duration – STARTNUMBER 10 ENDNUMBER minutes.
+
+#List of used drones
+STARTMODEL SKI-TO12 ENDMODEL – STARTNUMBER 10 ENDNUMBER units.
+
+#List of figures
+STARTFIGCODE 1 ENDFIGCODE – STARTNAME description FIGURe-name ENDNAME

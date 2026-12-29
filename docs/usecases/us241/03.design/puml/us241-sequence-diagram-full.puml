@@ -1,0 +1,108 @@
+@startuml
+
+actor DroneTech as dt
+
+participant AddDroneToInventoryUI as ui <<presentation>>
+participant AddDroneToInventoryController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database DroneRepository as repo <<repository>>
+database DroneModelRepository as modelRepo <<repository>>
+participant DroneModelDTOMapper as mapper
+participant DroneModelDTO as modelDTO
+participant DroneMaintenanceRecord as maintRecord <<domain>>
+participant Drone as drone <<domain>>
+
+activate dt
+dt --> ui : enter
+activate ui
+    'initialize controller
+    ui --> ctrl**: create
+    activate ctrl
+
+    ctrl --> persistence: repositories()
+    activate persistence
+    persistence --> factory**: create
+    persistence --> ctrl: factory
+    deactivate persistence
+
+    ctrl --> factory: drones()
+    activate factory
+    factory --> ctrl: droneRepository
+    deactivate factory
+    
+    ctrl --> factory: droneModels()
+    activate factory
+    factory --> ctrl: droneModelRepository
+    deactivate factory
+
+    ctrl --> mapper**: create
+    deactivate ctrl
+
+    'get user input for serial number and acquisition date
+    ui --> dt: asks for serial number and acquisition date
+    dt --> ui: provides serial number and acquisition date
+    
+    'fetch and display list of drone models
+    ui --> ctrl: listDroneModels()
+    activate ctrl
+    ctrl --> modelRepo: findAllDroneModels()
+    activate modelRepo
+    modelRepo --> ctrl: droneModelsList
+    deactivate modelRepo
+
+    ctrl --> mapper: toDTOList(droneModelsList)
+    activate mapper
+
+    loop for each droneModel in droneModelsList
+                        mapper --> modelDTO : DroneModelDTO = toDTO(droneModelsList)
+                            activate modelDTO
+                            deactivate modelDTO
+                    end loop
+    mapper --> ctrl: droneModelDTOList
+    deactivate mapper
+    ctrl --> ui: droneModelDTOList
+    deactivate ctrl
+    
+    ui --> dt: displays drone models and asks for selection
+    dt --> ui: selects drone model
+    
+    'ui --> dt: asks for maintenance information (date, description)
+    'dt --> ui: provides maintenance date and description
+    
+    'add drone to inventory
+    ui --> ctrl: addDroneToInventory(serialNumber, acquisitionDate, droneModelDTO)
+    activate ctrl
+    
+    'create maintenance record
+
+    'ctrl --> maintRecord: DroneMaintenanceRecord(maintenanceDate, description)
+    'activate maintRecord
+    'deactivate maintRecord
+
+    
+    'get drone model from repository
+    ctrl --> modelRepo: findDroneModelByID(droneModelDTO.getDroneModelID())
+    activate modelRepo
+    modelRepo --> ctrl: droneModel
+    deactivate modelRepo
+
+    
+    'create drone
+    ctrl --> drone: Drone(droneSerialNumber, acquisitionDate, droneModel)
+    activate drone
+    deactivate drone
+    'save drone
+    ctrl --> repo: save(drone)
+    activate repo
+    repo --> ctrl: savedDrone
+    deactivate repo
+    
+    ctrl --> ui: savedDrone
+    deactivate ctrl
+    
+    ui --> dt: shows success message
+
+deactivate ui
+deactivate dt
+@enduml

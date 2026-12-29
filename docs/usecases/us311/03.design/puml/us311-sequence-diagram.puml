@@ -1,0 +1,90 @@
+@startuml
+actor "CRM Collaborator" as User
+participant "AddDronesToProposalUI" as UI <<presentation>>
+participant "AddDronesToProposalController" as ctrl
+participant "AuthorizationService" as Auth <<service>>
+participant "AddDronesToProposalService" as service
+participant "PersistenceContext" as pcontext <<service>>
+participant "RepositoryFactory" as Factory <<interface>>
+database "DroneModelsRepository" as DroneModelsRepo <<repository>>
+database "ShowProposalRepository" as ShowProposalRepo <<repository>>
+participant "ShowProposal" as Proposal <<domain>>
+
+activate User
+
+User -> UI : Request to add drones to proposal
+activate UI
+
+UI -> ctrl : getAvailableDrones()
+activate ctrl
+
+ref over ctrl : **(/reference_sds/Authorization)** Authorization CRM Collaborator 
+
+ctrl -> service : getAvailableDrones()
+activate service
+service -> pcontext : repositories()
+activate pcontext
+pcontext -> service : repositories
+deactivate pcontext
+service -> Factory : droneModels()
+activate Factory
+Factory --> service : DroneModelsRepository
+deactivate Factory
+service -> DroneModelsRepo : findAll()
+activate DroneModelsRepo
+DroneModelsRepo --> service : List<DroneModel>
+deactivate DroneModelsRepo
+service -> ctrl : List<DroneModel>
+deactivate service
+ctrl --> UI : List<DroneModel>
+deactivate ctrl
+UI --> User : Display available drones
+deactivate UI
+User -> UI : Select drones and quantities to add
+activate UI
+UI -> ctrl : addDronesToProposal(showProposalId, drones and quantities)
+activate ctrl
+
+ref over ctrl : **(/reference_sds/Authorization)** Authorization CRM Collaborator 
+
+
+ctrl -> service : addDronesToProposal(showProposalId, drones and quantities)
+activate service
+
+service -> pcontext : repositories()
+activate pcontext
+pcontext -> service : repositories
+deactivate pcontext
+service -> Factory : getShowProposalRepository()
+
+activate Factory
+
+Factory --> service : ShowProposalRepo
+deactivate Factory
+
+service -> ShowProposalRepo : ofIdentity(showProposalId)
+activate ShowProposalRepo
+
+ShowProposalRepo --> service : Proposal
+deactivate ShowProposalRepo
+
+service -> Proposal : addDrones(DroneModels)
+activate Proposal
+
+Proposal --> service : Drones added successfully
+
+deactivate Proposal
+
+service -> ShowProposalRepo : save(Proposal)
+
+activate ShowProposalRepo
+
+ShowProposalRepo --> service : Proposal saved
+deactivate ShowProposalRepo
+service --> UI : Proposal accepted successfully
+deactivate service
+
+UI --> User : Display success message
+deactivate UI
+deactivate User
+@enduml

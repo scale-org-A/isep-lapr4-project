@@ -1,0 +1,27 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Disable Customer Representative Success Scenario
+
+autonumber
+
+actor "CRMCollaborator" as CRMC
+participant ":System" as System
+
+activate CRMC
+
+CRMC -> System : asks to disable a representative
+activate System
+
+System --> CRMC : requests to select the representative
+deactivate System
+
+CRMC -> System :  selects representative
+activate System
+
+System --> CRMC : shows all data and displays operation success
+deactivate System
+
+@enduml

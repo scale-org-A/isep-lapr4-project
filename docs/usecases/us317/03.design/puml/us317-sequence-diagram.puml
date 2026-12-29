@@ -1,0 +1,57 @@
+@startuml
+actor "CRM Collaborator" as User
+participant "CRMAcceptShowProposalUI" as UI <<presentation>>
+participant "CRMAcceptShowProposalController" as ctrl
+participant "AuthorizationService" as Auth <<service>>
+participant "PersistenceContext" as pcontext <<service>>
+participant "RepositoryFactory" as Factory <<interface>>
+database "ShowProposalRepository" as Repository <<repository>>
+participant "ShowProposal" as Proposal <<domain>>
+
+activate User
+
+User -> UI : Request to accept show proposal with code
+activate UI
+
+UI -> ctrl : acceptShowProposalWithIdentity(Id)
+activate ctrl
+
+ref over ctrl : **(/reference_sds/Authorization)** Authorization CRM Collaborator 
+
+ctrl -> pcontext : repositories()
+activate pcontext
+pcontext -> ctrl : repositories
+deactivate pcontext
+ctrl -> Factory : getShowProposalRepository()
+
+activate Factory
+
+Factory --> ctrl : ShowProposalRepository
+deactivate Factory
+
+ctrl -> Repository : ofIdentity(showProposalId)
+activate Repository
+
+Repository --> ctrl : Proposal
+deactivate Repository
+
+ctrl -> Proposal : crmAcceptProposal()
+activate Proposal
+
+Proposal --> ctrl : Proposal accepted
+
+deactivate Proposal
+
+ctrl -> Repository : save(Proposal)
+
+activate Repository
+
+Repository --> ctrl : Proposal saved
+deactivate Repository
+ctrl --> UI : Proposal accepted successfully
+deactivate ctrl
+
+UI --> User : Display success message
+deactivate UI
+deactivate User
+@enduml

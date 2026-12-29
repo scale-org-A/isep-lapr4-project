@@ -1,0 +1,99 @@
+@startuml
+actor User
+participant RegisterCustomerUI as UI <<presentation>>
+participant RegisterCustomerController as Controller <<application>>
+participant CustomerBuilder as Builder <<application>>
+participant PersistenceContext as Context <<application>>
+participant JpaRepositoryFactory as Factory <<factory>>
+database JpaCustomerRepository as Repository <<repository>>
+participant Customer as Customer <<domain>>
+
+== Customer Registration Flow ==
+
+activate User
+User --> UI : Ask to register a new customer
+activate UI
+
+UI --> User : Requests the customer data
+
+User --> UI : Introduces the requested data
+
+UI --> Controller : registerCustomer()
+activate Controller
+
+Controller --> Builder : new CustomerBuilder()
+activate Builder
+Builder --> Controller : Return builder
+deactivate Builder
+
+Controller --> Builder : withName()
+activate Builder
+Builder --> Controller : Return builder
+deactivate Builder
+
+Controller --> Builder : withCustomerID()
+activate Builder
+Builder --> Controller : Return builder
+deactivate Builder
+
+Controller --> Builder : withCustomerAddress()
+activate Builder
+Builder --> Controller : Return builder
+deactivate Builder
+
+Controller --> Builder : withCustomerType()
+activate Builder
+Builder --> Controller : Return builder
+deactivate Builder
+
+Controller --> Builder : withCustomerVAT()
+activate Builder
+Builder --> Controller : Return builder
+deactivate Builder
+
+Controller --> Builder : build()
+activate Builder
+
+Builder --> Customer : new Customer(Name, VAT, Address, CustomerType)
+activate Customer
+Customer --> Builder : Return customer
+deactivate Customer
+
+Builder --> Controller : Return customer
+deactivate Builder
+
+Controller --> Context : repositories()
+activate Context
+
+Context --> Factory : new JpaRepositoryFactory()
+activate Factory
+Factory --> Context : Return factory
+deactivate Factory
+
+Context --> Factory : customers()
+activate Factory
+
+Factory --> Repository : new JpaCustomerRepository()
+activate Repository
+Repository --> Factory : Return repository
+deactivate Repository
+
+Factory --> Context : Return repository
+deactivate Factory
+
+Context --> Controller : Return repository
+deactivate Context
+
+Controller --> Repository : save(customer)
+activate Repository
+
+Repository --> Controller : Confirmation
+deactivate Repository
+
+Controller --> UI : Success
+deactivate Controller
+
+UI --> User : Display success message
+deactivate UI
+deactivate User
+@enduml

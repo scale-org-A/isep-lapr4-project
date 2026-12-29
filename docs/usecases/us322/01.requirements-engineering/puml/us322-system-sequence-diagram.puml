@@ -1,0 +1,21 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - List maintenance types Success Scenario
+
+autonumber
+
+actor "Drone Tech" as DT
+participant ":System" as System
+
+activate DT
+
+DT -> System : asks to list maintenance types
+activate System
+
+System --> DT : shows all data and displays operation success
+deactivate System
+
+@enduml

@@ -1,0 +1,424 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+skinparam class {
+    BackgroundColor<<Entity>> Moccasin
+    BackgroundColor<<value object>> Azure
+    BackgroundColor<<Event>> MediumAquaMarine
+    BackgroundColor<<Service>> MistyRose
+    ArrowColor DarkSlateGrey
+}
+
+skinparam package {
+    BackgroundColor Azure
+    packageLayout grid
+    packageColumn 2
+}
+
+' ------------------- CUSTOMER AGGREGATE -------------------
+package CUSTOMER <<Aggregate>> {
+  class Customer <<Aggregate Root>> {
+    + registerCustomer()
+    + listEnableRepresentatives()
+    + addRepresentative()
+    + receiveShowProposal()
+  }
+  class CustomerId <<vo>> <<aggregate identifier>>
+  class Name <<vo>>
+  class VAT <<vo>>
+  class Address <<vo>>
+
+  enum CustomerType <<Enum>> {
+    Deleted
+    Infringement
+    Created
+    Regular
+    VIP
+  }
+
+  Customer *-- CustomerId
+  Customer *-- Name
+  Customer *--up- VAT
+  Customer *--down- Address
+  Customer *--up- CustomerType
+}
+
+' ------------------- REPRESENTATIVE AGGREGATE -------------------
+package REPRESENTATIVE <<Aggregate>> {
+  class Representative <<Aggregate Root>> {
+    + createRepresentative()
+    + disable()
+    + editEmail()
+    + editPhoneNr()
+  }
+  class RepresentativeId <<vo>> <<aggregate identifier>>
+  class Password <<vo>>
+  class Position <<vo>>
+  class Email <<vo>>
+  class Name <<vo>>
+  class PhoneNumber <<vo>>
+
+  enum RepresentativeStatus <<Enum>> {
+    Active
+    Disabled
+  }
+
+  Representative *--down- RepresentativeId
+  Representative *-- Password
+  Representative *-- Position
+  Representative *--down- Email
+  Representative *--down- Name
+  Representative *-- PhoneNumber
+  Representative *-- RepresentativeStatus
+  Customer --up-> "1..*    " Representative
+}
+
+' ------------------- SHOWREQUEST AGGREGATE -------------------
+package SHOWREQUEST <<Aggregate>> {
+  class ShowRequest <<Aggregate Root>> {
+    + registerShowRequest()
+  }
+  class ShowRequestId <<vo>> <<aggregate identifier>>
+  class ShowRequestDate <<vo>>
+  class ShowPlace <<vo>>
+  class ShowDuration <<vo>>
+  class NumberOfDrones <<vo>>
+  class ShowDescription <<vo>>
+
+  ShowRequest *-- ShowRequestId
+  ShowRequest *-- ShowRequestDate
+  ShowRequest *-- ShowPlace
+  ShowRequest *-- ShowDuration
+  ShowRequest *-- NumberOfDrones
+  ShowRequest *-- ShowDescription
+  ShowRequest --up-> Customer
+}
+
+' ------------------- FIGURESP AGGREGATE -------------------
+package FIGURESP <<Aggregate>> {
+  class FigureSP <<Aggregate Root>> {
+
+  }
+  class figureSPId <<vo>> <<aggregate identifier>>
+  class DroneMapping <<vo>>
+
+  FigureSP *-- DroneMapping
+
+}
+' ------------------- SHOWPROPOSAL AGGREGATE -------------------
+package SHOWPROPOSAL <<Aggregate>> {
+  class ShowProposal <<Aggregate Root>> {
+    + createShowProposal()
+    + generateDescription()
+    + addDrone()
+    + addVideo()
+    + acceptByCustomer()
+    + schedule()
+  }
+  class ShowProposalId <<vo>> <<aggregate identifier>>
+  class ShowTime <<vo>>
+  class DroneSerialNumber <<vo>>
+  class ProposalVideo <<vo>>
+  class ProposalLink <<vo>>
+  class CustomerFeedback <<vo>>
+  class ShowDate <<vo>>
+  class DroneModels <<vo>>
+  class ProposalDocument<<vo>>
+  enum TestStatus <<Enum>> {
+    NOT_TESTED
+     TESTED_SUCCESSFUL
+      TESTED_FAILED;
+  }
+
+  enum ProposalStatus <<Enum>> {
+    DRAFT
+    WAITING
+    ACCEPTEDBYCUSTOMER
+    REJECTEDBYCUSTOMER
+    ACCEPTED
+    REJECTED
+    CANCELED
+  }
+
+  ShowProposal *-- ShowProposalId
+  ShowProposal *-- ShowTime
+  ShowProposal "1" -- "*" DroneSerialNumber
+  ShowProposal *-- ProposalVideo
+  ShowProposal *-- ProposalLink
+  ShowProposal *-- CustomerFeedback
+  ShowProposal *-- ShowDate
+  ShowProposal --up-> "1" ShowRequest
+  ShowProposal *-- ProposalStatus
+  ShowProposal *-- DroneModels
+  ShowProposal*-- TestStatus
+  ShowProposal*-- ProposalDocument
+  ShowProposal *-- FigureSP
+}
+
+' ------------------- FIGURE AGGREGATE -------------------
+package FIGURE <<Aggregate>> {
+  class Figure <<Aggregate Root>> {
+    + decommissionFigure()
+  }
+  class FigureId <<vo>> <<aggregate identifier>>
+  class FigureDescription <<vo>>
+  class FigureVersion <<vo>>
+  class DSLProgram <<vo>>
+  class Keyword <<vo>>
+  class CreationDate <<vo>>
+  class LastStatusChangeDate <<vo>>
+
+  enum FigureCatalogueStatus <<Enum>> {
+    Active
+    Decommissioned
+  }
+
+  class ExclusivityClause <<vo>>
+  note right of ExclusivityClause
+    a figure may or may not have an exclusivity clause\n
+    if it doesn't have, then it is a public figure
+  end note
+
+  class ExclusivityDate <<vo>>
+
+  Figure *-- FigureId
+  Figure *-- FigureDescription
+  Figure *-- FigureVersion
+  Figure --> DSLProgram
+  Figure *-- FigureCatalogueStatus
+  Figure *--up- CreationDate
+  Figure *--up- LastStatusChangeDate
+  Figure --> ExclusivityClause
+  Figure "1" -- "*" Keyword
+  ExclusivityClause *-- ExclusivityDate
+  ExclusivityClause --up->  "1   "Customer
+    ShowProposal --up-> "1..*" Figure
+
+}
+
+' ------------------- DRONE AGGREGATE -------------------
+package DRONE <<Aggregate>> {
+  class Drone <<Aggregate Root>> {
+    + addToInventory()
+    + removeFromInventory()
+    + listInventoryDrones()
+    + recordUsageTime()
+    + requiresPreventiveMaintenance()
+  }
+  class DroneSerialNumber <<vo>> <<aggregate identifier>>
+  class AcquisitionDate <<vo>>
+  class DisableDate <<vo>>
+  class DisableReason <<vo>>
+  class UsageTime <<vo>>
+
+  enum DroneStatus <<Enum>> {
+    Available
+    Unavailable
+    UnderMaintenance
+  }
+
+  Drone *-- DroneSerialNumber
+  Drone *-- AcquisitionDate
+  Drone *-- DisableDate
+  Drone *-- DroneStatus
+  Drone *-- DisableReason
+  Drone *-- UsageTime
+}
+
+
+' ------------------- DRONEMAINTENANCE AGGREGATE -------------------
+package DRONEMAINTENANCE <<Aggregate>> {
+  class DroneMaintenanceRecord <<Aggregate Root>>
+  note right
+    each drone has a Maintenance History\n
+    that is a list of Maintenance Records
+  end note
+
+  class MaintenanceId <<vo>> <<aggregate identifier>>
+  class MaintenanceDate <<vo>>
+  class MaintenanceDescription <<vo>>
+
+  DroneMaintenanceRecord *-- MaintenanceId
+  DroneMaintenanceRecord *-- MaintenanceDate
+  DroneMaintenanceRecord *-- MaintenanceDescription
+  DroneMaintenanceRecord --> "1" MaintenanceType
+  Drone --up-> "0..*     "DroneMaintenanceRecord
+}
+
+'-------------------- MAINTENANCETYPE AGGREGATE --------------
+package MAINTENANCETYPE <<Aggregate>> {
+  class MaintenanceType <<Aggregate Root>> {
+    + createMaintenanceType()
+    + updateMaintenanceType()
+  }
+  class MaintenanceTypeId <<vo>> <<aggregate identifier>>
+  class MaintenanceTypeName <<vo>>
+  class MaintenanceTypeDescription <<vo>>
+  class ResetsUsageTime <<vo>>
+
+  MaintenanceType *-- MaintenanceTypeId
+  MaintenanceType *-- MaintenanceTypeName
+  MaintenanceType *-- MaintenanceTypeDescription
+  MaintenanceType *-- ResetsUsageTime
+}
+
+' ------------------- DRONEMODEL AGGREGATE -------------------
+package DRONEMODEL <<Aggregate>> {
+  class DroneModel <<Aggregate Root>> {
+    + createDroneModel()
+    + specifyProgrammingLanguage()
+  }
+  class DroneModelId <<vo>> <<aggregate identifier>>
+  class DroneModelName <<vo>>
+  class DroneWindBehavior <<vo>>
+  class MaintenanceLimit <<vo>>
+
+  DroneModel *-- DroneModelId
+  DroneModel *-- DroneModelName
+  DroneModel *-- DroneWindBehavior
+  DroneModel *-- MaintenanceLimit
+  Drone --up-> "1" DroneModel
+}
+
+' ------------------- FIGURECATEGORY AGGREGATE -------------------
+package FIGURECATEGORY <<Aggregate>> {
+  class FigureCategory <<Aggregate Root>> {
+    + createCategory()
+    + updateCategory()
+  }
+  class CategoryId <<vo>> <<aggregate identifier>>
+  class CategoryName <<vo>>
+  class CategoryDescription <<vo>>
+  enum CategoryStatus {
+  - Active
+  - Inactive
+  }
+
+  FigureCategory *-- CategoryId
+  FigureCategory *-- CategoryName
+  FigureCategory *-- CategoryDescription
+  FigureCategory *--up- CategoryStatus
+    Figure --down-> "1 "FigureCategory
+
+
+}
+' ------------------- PROGRAMMINGLANGUAGE AGGREGATE -------------------
+package PROGRAMMINGLANGUAGE <<Aggregate>> {
+  class ProgrammingLanguage <<Aggregate Root>> {
+    + registerLanguage()
+    + updateLanguage()
+  }
+  class LanguageId <<vo>> <<aggregate identifier>>
+  class LanguageName <<vo>>
+  class LanguageVersion <<vo>>
+
+  ProgrammingLanguage *-- LanguageId
+  ProgrammingLanguage *-- LanguageName
+  ProgrammingLanguage *-- LanguageVersion
+  DroneModel --> ProgrammingLanguage
+}
+
+' ------------------- PROPOSALTEMPLATE AGGREGATE -------------------
+package PROPOSALTEMPLATE <<Aggregate>> {
+  class ProposalTemplate <<Aggregate Root>> {
+    + createTemplate()
+    + updateTemplate()
+  }
+  class TemplateId <<vo>> <<aggregate identifier>>
+  class TemplateName <<vo>>
+  class TemplateContent <<vo>>
+  class CreationDate <<vo>>
+
+  ProposalTemplate *-- TemplateId
+  ProposalTemplate *-- TemplateName
+  ProposalTemplate *-- TemplateContent
+  ProposalTemplate *-- CreationDate
+    ProposalTemplate *-- Plugin
+
+
+  ShowProposal --down-> "1   "ProposalTemplate
+}
+
+' ------------------- CRMCOLLABORATOR AGGREGATE -------------------
+  class CRMCollaborator  {
+
+    }
+    note right: this class will not be implemented, is just a\n representation of a system user's role
+
+
+' ------------------- CRMMANAGER AGGREGATE -------------------
+
+  class CRMManager{
+
+  }
+
+    note right: this class will not be implemented, is just a\n representation of a system user's role
+
+' ------------------- DRONETECH AGGREGATE -------------------
+
+  class DroneTech{
+  }
+  note right: this class will not be implemented, is just a\n representation of a system user's role
+
+
+
+
+' ------------------- SHOWDESIGNER AGGREGATE -------------------
+  class ShowDesigner {
+    }
+
+  note right: this class will not be implemented, is just a\n representation of a system user's role
+
+
+' ----- Relações-----
+DroneTech --up-> Drone : manages
+DroneTech --down-> DroneModel : configures
+
+ShowDesigner --> Figure : designs
+
+CRMManager --down-> ProposalTemplate : manages
+CRMManager --> Figure: manages
+
+CRMCollaborator --> ShowProposal: generates
+CRMCollaborator --> ShowRequest: submits
+CRMCollaborator --> Customer: manages
+CRMCollaborator --> Representative: manages
+CRMCollaborator --> Figure: manages
+
+
+' ------------------- SERVICES -------------------
+class SimulationService <<Service>> {
+}
+
+class DroneProgramService <<Service>> {
+}
+
+class DSLService <<Service>> {
+}
+
+class ShowProposalService <<Service>> {
+}
+
+class Simulator <<BlackBox>>
+
+SimulationService ..> Simulator : communicates with
+SimulationService ..> Figure : coordinates
+
+DroneProgramService ..> Drone
+DroneProgramService ..> DroneModel
+DroneProgramService ..> ProgrammingLanguage
+
+DSLService ..> Figure
+
+ShowProposalService ..> ShowProposal
+
+ShowProposalService ..> ShowRequest
+ShowProposalService ..> Figure
+ShowProposalService ..> Customer
+
+
+
+@enduml

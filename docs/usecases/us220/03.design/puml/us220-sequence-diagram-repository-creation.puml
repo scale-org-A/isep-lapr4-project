@@ -1,0 +1,34 @@
+@startuml Repository_Creation
+' Subdiagram focusing on repository creation
+participant RegisterCustomerController as Controller <<application>>
+participant PersistenceContext as Context <<application>>
+participant JpaRepositoryFactory as Factory <<factory>>
+database JpaCustomerRepository as Repository <<repository>>
+
+== Repository Creation ==
+
+activate Controller
+
+Controller -> Context : repositories()
+activate Context
+
+Context -> Factory : new JpaRepositoryFactory()
+activate Factory
+Factory --> Context : Return factory
+deactivate Factory
+
+Context -> Factory : customers()
+activate Factory
+
+Factory -> Repository : new JpaCustomerRepository()
+activate Repository
+Repository --> Factory : Return repository
+deactivate Repository
+
+Factory --> Context : Return repository
+deactivate Factory
+
+Context --> Controller : Return repository
+deactivate Context
+
+@enduml

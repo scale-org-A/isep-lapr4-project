@@ -1,0 +1,29 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Add drones to Show Proposal
+
+autonumber
+
+actor "CRM Collaborator" as CRM
+participant ":System" as System
+
+activate CRM
+
+CRM -> System : Requests to add drones to a given show proposal
+activate System
+
+System --> CRM : Shows list of available drone types
+deactivate System
+
+CRM -> System : Selects drone types and quantities
+activate System
+
+System --> CRM : Shows confirmation of drone addition
+deactivate System
+
+deactivate CRM
+
+@enduml

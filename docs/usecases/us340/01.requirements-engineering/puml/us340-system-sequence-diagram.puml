@@ -1,0 +1,39 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - DSL File Validation
+
+autonumber
+
+actor "Drone Tech" as DroneTech
+participant ":System" as System
+
+activate DroneTech
+
+DroneTech -> System : Selects "Validate DSL" from menu
+activate System
+
+System --> DroneTech : Displays DSL validation interface
+System --> DroneTech : Opens file selection dialog
+deactivate System
+
+DroneTech -> System : Selects DSL file (.dsl/.txt)
+activate System
+
+System --> DroneTech : Confirms file selection and validation
+System --> DroneTech : Performs DSL content validation using ANTLR parser
+deactivate System
+
+DroneTech -> System : Requests validation results
+activate System
+
+System --> DroneTech : Displays comprehensive validation results
+System --> DroneTech : Shows validation status (✅/❌)
+System --> DroneTech : Reports command counts per figure
+System --> DroneTech : Lists errors and warnings (if any)
+System --> DroneTech : Provides detailed validation summary
+deactivate System
+
+@enduml

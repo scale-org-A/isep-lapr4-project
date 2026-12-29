@@ -1,0 +1,16 @@
+@startuml
+participant Controller
+participant AuthzRegistry as Registry <<infrastructure>>
+participant AuthorizationService as Authz <<application>>
+
+group Authorization CRM Collaborator
+Controller -> Registry : authorizationService()
+    activate Registry
+    Registry --> Controller : AuthorizationService
+    deactivate Registry
+
+    Controller -> Authz : ensureAuthenticatedUserHasAnyOf(CRM_COLLABORATOR, POWER_USER)
+    activate Authz
+    deactivate Authz
+end
+@endtuml

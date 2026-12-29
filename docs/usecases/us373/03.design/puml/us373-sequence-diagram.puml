@@ -1,0 +1,155 @@
+@startuml
+actor "CustomerRepresentative" as User
+participant "Frontend" as Frontend <<React>>
+participant "ShowInfoResource" as Resource <<REST Controller>>
+participant "ShowInfoService" as Service <<Spring Service>>
+participant "AuthzRegistry" as AuthzRegistry <<EAPLI>>
+participant "AuthorizationService" as AuthService <<EAPLI>>
+participant "PersistenceContext" as PContext <<EAPLI>>
+participant "CustomerRepresentativeRepository" as CustRepRepo <<EAPLI Repository>>
+participant "ShowProposalRepository" as ProposalRepo <<EAPLI Repository>>
+participant "ShowProposalMapper" as Mapper <<Spring Component>>
+participant "VideoService" as VideoService <<Spring Service>>
+participant "VideoResource" as VideoResource <<REST Controller>>
+
+activate User
+
+User -> Frontend : Click on proposal to view details
+activate Frontend
+
+Frontend -> Resource : GET /api/showinfo/{id}
+note right: ID in sp.getId().toString() format
+activate Resource
+
+Resource -> Service : getShowInfo(proposalId)
+activate Service
+
+Service -> AuthzRegistry : authorizationService()
+activate AuthzRegistry
+AuthzRegistry --> Service : authService
+deactivate AuthzRegistry
+
+Service -> AuthService : session().isPresent()
+activate AuthService
+AuthService --> Service : true
+deactivate AuthService
+
+Service -> AuthService : session().get().authenticatedUser()
+activate AuthService
+AuthService --> Service : SystemUser
+deactivate AuthService
+
+Service -> PContext : repositories()
+activate PContext
+PContext --> Service : repositoryFactory
+deactivate PContext
+
+Service -> CustRepRepo : findByEmail(user.email())
+activate CustRepRepo
+CustRepRepo --> Service : CustomerRepresentative
+deactivate CustRepRepo
+
+Service -> ProposalRepo : findAll() / findById(ShowProposalId)
+note right: Uses manual filtering or direct lookup\nto handle EAPLI transaction issues
+activate ProposalRepo
+ProposalRepo --> Service : ShowProposal
+deactivate ProposalRepo
+
+Service -> Service : Verify proposal belongs to customer
+note right: Check showRequest.getCustomer().getId()\nequals representative.getCustomer().getId()
+
+Service -> Mapper : toDto(proposal)
+activate Mapper
+
+Mapper -> Mapper : Map basic properties
+note right: ID: proposal.getId().toString()\nRequestId: proposal.getShowRequest().identity().toString()\nTemplateId: proposal.getTemplate().identity().toString()
+
+Mapper -> Mapper : Map drone models
+note right: Extract from proposal.getDroneModels().getDroneModels()\nBuild specifications string for each model
+
+Mapper -> Mapper : Map figures
+note right: Extract from proposal.figureSequence()\nInclude position, code, name, description
+
+Mapper -> VideoService : getVideoStreamingUrl(videoPath)
+activate VideoService
+
+VideoService -> VideoService : if videoPath null or empty
+alt invalid path
+    VideoService --> Mapper : null
+else
+    VideoService -> VideoService : extractFilename(videoPath)
+    VideoService --> VideoService : filename
+
+    VideoService -> VideoService : isValidVideoFile(filename)?
+    alt invalid filename
+        VideoService --> Mapper : null
+    else
+        VideoService -> VideoService : videoFileExists(filename)?
+        alt file missing
+            VideoService --> Mapper : null
+        else
+            VideoService -> VideoService : build streaming URL
+            VideoService --> Mapper : streamingUrl
+        end
+    end
+end
+
+deactivate VideoService
+
+Mapper -> Mapper : Map show request info
+note right: Date: proposal.getShowRequest().getDate().toString()\nLocation: proposal.getShowRequest().getPlace().toString()\nDuration: proposal.getShowRequest().getDuration().toString()
+
+Mapper --> Service : ShowProposalDTO
+deactivate Mapper
+
+Service --> Resource : Optional<ShowProposalDTO>
+deactivate Service
+
+Resource --> Frontend : ResponseEntity<ShowProposalDTO>
+deactivate Resource
+
+Frontend -> Frontend : Update UI with proposal details
+note right: Display comprehensive show information:\n- Basic details (creation date, status)\n- Technical specs (drone models, figures)\n- Show request info (date, location, duration)\n- Video streaming if available
+
+alt Video Streaming Available
+    Frontend -> Frontend : Extract video filename from URL
+    Frontend -> VideoResource : GET /api/videos/{filename}
+    note right: HTTP request for video streaming\nwith Range header support
+    activate VideoResource
+    
+    VideoResource -> VideoResource : Validate filename (security check)
+    VideoResource -> VideoResource : Check file existence and readability
+    
+    alt Range Request (Video Seeking)
+        VideoResource -> VideoResource : handleRangeRequest(path, range, contentLength)
+        VideoResource -> VideoResource : Parse range header and validate
+        VideoResource -> VideoResource : Create InputStreamResource with range
+        VideoResource --> Frontend : ResponseEntity<Resource> (206 Partial Content)
+    else Full Video Request
+        VideoResource --> Frontend : ResponseEntity<Resource> (200 OK)
+    end
+    
+    deactivate VideoResource
+    
+    Frontend -> Frontend : Display video player with streaming URL
+end
+
+Frontend --> User : Show detailed proposal view with video player
+deactivate Frontend
+
+deactivate User
+
+note over User, VideoResource
+**Key Implementation Details:**
+- Uses EAPLI framework with PersistenceContext
+- Spring Security handled by SecurityConfig
+- DTO mapping includes comprehensive show details
+- Video streaming URLs generated by VideoService
+- VideoResource handles HTTP range requests for streaming
+- Access control enforced at service level
+- ID format: sp.getId().toString() throughout
+- Video security: filename validation, no path traversal
+- Supports multiple video formats (mp4, avi, mov, wmv, flv)
+end note
+
+@enduml

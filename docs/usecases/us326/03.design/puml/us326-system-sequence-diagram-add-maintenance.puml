@@ -1,0 +1,88 @@
+@startuml
+participant AddDroneMaintenanceRecordUI as UI <<presentation>>
+participant AddDroneMaintenanceRecordController as Controller <<application>>
+participant AddDroneMaintenanceRecordService as Service <<application>>
+participant AuthzRegistry as Registry <<infrastructure>>
+participant AuthorizationService as Authz <<application>>
+participant DroneRepository as Repo <<repository>>
+participant MaintenanceTypeRepository as MTRepo <<repository>>
+participant DroneMaintenanceDate as DateVO <<valueObject>>
+participant DroneMaintenanceDescription as DescVO <<valueObject>>
+participant DroneMaintenanceRecord as Record <<domain>>
+participant "aDrone:Drone" as DroneEntity <<domain>>
+
+participant TransactionalContext as TxCtx <<infrastructure>>
+
+activate UI
+
+group Add Maintenance Record
+
+
+    UI -> Controller : addMaintenance(serial, typeName, date, description)
+    activate Controller
+    
+    ref over Controller : **(/reference_sds/Authorization)** Authorization Drone Tech 
+
+    Controller -> Service : addMaintenance(serial, typeName, date, description)
+    activate Service
+
+    Service -> Repo : findDroneBySerialNumber(serial)
+    activate Repo
+    Repo --> Service : aDrone 
+    deactivate Repo
+
+
+    Service -> MTRepo : findMaintenanceTypeByName(typeName)
+    activate MTRepo
+    MTRepo --> Service : maintenanceType
+    deactivate MTRepo
+
+
+    Service -> DateVO : create DroneMaintenanceDate(date)
+    activate DateVO
+    DateVO --> Service : dateVO
+    deactivate DateVO
+
+    Service -> DescVO : create DroneMaintenanceDescription(description)
+    activate DescVO
+    DescVO --> Service : descVO
+    deactivate DescVO
+
+    Service -> Record : create DroneMaintenanceRecord(dateVO, descVO, maintenanceType)
+    activate Record
+    Record --> Service : record
+    deactivate Record
+
+    Service -> DroneEntity : addMaintenanceRecord(record)
+    activate DroneEntity
+    deactivate DroneEntity
+    
+    alt maintenanceType.getResetUsageTime().isResetUsageTime()
+        Service -> DroneEntity : resetUsageTimeCounter()
+        activate DroneEntity
+        deactivate DroneEntity
+    end
+
+    Service -> TxCtx : beginTransaction()
+    activate TxCtx
+    deactivate TxCtx
+    
+    Service -> Repo : save(drone)
+    activate Repo
+    deactivate Repo
+
+    Service -> TxCtx : commit()
+    activate TxCtx
+    deactivate TxCtx
+
+    alt failure
+        TxCtx --> Service : rollback
+        Service --> Controller : throw DroneMaintenanceException("Error persisting…")
+        deactivate Service
+        Controller --> UI : throws exception
+        deactivate Controller
+    end
+
+end
+
+@enduml

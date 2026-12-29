@@ -1,0 +1,44 @@
+@startuml
+participant AddFigureToProposalController as Controller <<application>>
+participant DSLParsingService as Service <<domain service>>
+participant DSLCode as Code <<valueObject>>
+participant Pattern as Pattern <<object>>
+participant Matcher as Matcher <<object>>
+participant "droneTypes:List<String>" as Result <<collection>>
+
+-> Controller : extractDroneTypes(chosenFig)
+activate Controller
+Controller -> Service : extractDroneTypes(figure.dslCode)
+activate Service
+
+Service -> Code : getDsl()
+activate Code
+Code --> Service : dslString
+deactivate Code
+
+alt dslString null or blank
+    Service --> Controller : []
+else
+    Service -> Pattern : compile
+    activate Pattern
+    Pattern --> Service : pattern
+    deactivate Pattern
+
+    Service -> Matcher : droneTypesMatcher = matcher(dslString)
+    activate Matcher
+    deactivate Matcher
+    loop while droneTypesMatcher.find()
+        Service -> Service : type = matchedroneTypesMatcher.group(1)
+        Service -> Result : add(type)
+        activate Result
+        deactivate Result
+    end
+    deactivate Matcher
+
+    Service --> Controller : Result
+end
+
+deactivate Service
+deactivate Controller
+
+@enduml

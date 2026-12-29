@@ -1,0 +1,112 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+'skinparam shadowing false
+
+left to right direction
+
+rectangle "System Actors" as actors {
+    actor "Admin" as Admin
+    actor "CRM Manager" as CRMManager
+    actor "CRM Collaborator" as CRMCollaborator
+    actor "Show Designer" as ShowDesigner
+    actor "Drone Tech" as DroneTech
+    actor "Customer" as Customer
+}
+
+rectangle "Use Cases" as usecases {
+    note right of Admin
+        Manages users and system access
+    end note
+    usecase "US211 - Register users of the backoffice" as US211
+    usecase "US212 - Disable/enable users of the backoffice" as US212
+    usecase "US213 - List users of the backoffice, including their status" as US213
+    Admin --> US211
+    Admin --> US212
+    Admin --> US213
+
+    note right of CRMManager
+        Manages templates and catalogue
+    end note
+    usecase "US234 - Decommission a figure from the catalogue" as US234
+    usecase "US255/US318 - Configure proposal templates for validation" as US255
+    CRMManager --> US234
+    CRMManager --> US255
+
+    note right of CRMCollaborator
+        Handles customers and show proposals
+    end note
+    usecase "US220 - Register a customer" as US220
+    usecase "US221-US224 - Manage customer representatives" as US221
+    usecase "US230 - Register a show request" as US230
+    usecase "US231-US232 - Browse figure catalogue" as US231
+    usecase "US310 - Create show proposal" as US310
+    usecase "US311 - Add drones to a proposal" as US311
+    usecase "US312 - Add figures to a proposal" as US312
+    usecase "US315 - Add video of simulation to the proposal" as US315
+    usecase "US316 - Send show proposal to the customer" as US316
+    usecase "US317 - Mark show proposal as accepted" as US317
+    CRMCollaborator --> US220
+    CRMCollaborator --> US221
+    CRMCollaborator --> US230
+    CRMCollaborator --> US231
+    CRMCollaborator --> US310
+    CRMCollaborator --> US311
+    CRMCollaborator --> US312
+    CRMCollaborator --> US315
+    CRMCollaborator --> US316
+    CRMCollaborator --> US317
+
+    note right of ShowDesigner
+        Creates and validates figures
+    end note
+    usecase "US233 - Add figure to the public catalogue" as US233
+    usecase "US341 - Validate the syntax of the figure description" as US341
+    ShowDesigner --> US233
+    ShowDesigner --> US341
+
+    note right of DroneTech
+        Manages drones and simulations
+    end note
+    usecase "US240 - Create a drone model in the system" as US240
+    usecase "US241-US243 - Manage drone inventory" as US241
+    usecase "US253 - Configure programming language for a drone model" as US253
+    usecase "US340/US345 - Deploy and configure plugins" as US340
+    usecase "US344 - Generate drone program code" as US344
+    usecase "US346 - Validate drone program syntax" as US346
+    usecase "US261-US265 - Simulate figure and detect collisions" as US261
+    usecase "US361-US365 - Run hybrid simulation environment" as US361
+    usecase "US376 - Select show for testing" as US376
+    usecase "US378 - Connect Remote Drone to Show Simulator" as US378
+    DroneTech --> US240
+    DroneTech --> US241
+    DroneTech --> US253
+    DroneTech --> US340
+    DroneTech --> US344
+    DroneTech --> US346
+    DroneTech --> US261
+    DroneTech --> US361
+    DroneTech --> US376
+    DroneTech --> US378
+
+    note right of Customer
+        Views and responds to proposals
+    end note
+    usecase "US370 - Access show proposal" as US370
+    usecase "US371 - Accept/reject proposal" as US371
+    usecase "US372 - List scheduled shows" as US372
+    usecase "US373 - Get show details" as US373
+    Customer --> US370
+    Customer --> US371
+    Customer --> US372
+    Customer --> US373
+
+    usecase "US210 - Authentication and authorization" as US210
+    Admin --> US210
+    CRMManager --> US210
+    CRMCollaborator --> US210
+    ShowDesigner --> US210
+    DroneTech --> US210
+    Customer --> US210
+}
+@enduml

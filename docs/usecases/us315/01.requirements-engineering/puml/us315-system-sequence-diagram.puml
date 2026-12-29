@@ -1,0 +1,36 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Add Video of Simulation to the Proposal
+
+autonumber
+
+actor "CRM Collaborator" as CRMCollab
+participant ":System" as System
+
+activate CRMCollab
+
+CRMCollab -> System : Requests to add a video to a show proposal
+activate System
+
+System --> CRMCollab : Displays list of existing proposals
+deactivate System
+
+CRMCollab -> System : Selects a proposal
+activate System
+
+System --> CRMCollab : Requests video file and optional description
+deactivate System
+
+CRMCollab -> System : Uploads video file and provides description
+activate System
+
+System --> CRMCollab : Validates video format and size
+System --> CRMCollab : Processes and stores the video
+System --> CRMCollab : Generates secure video link
+System --> CRMCollab : Confirms successful video addition to proposal
+deactivate System
+
+@enduml

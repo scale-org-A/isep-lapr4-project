@@ -1,0 +1,117 @@
+@startuml
+
+actor Customer as crm
+
+participant UI as ui <<presentation>>
+participant ShowProposalResource  as ctrl <<application>>
+participant ShowProposalService as service <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database ShowRequestRepository as repo <<repository>>
+database ShowProposalRepository as repo2 <<repository>>
+participant ShowProposalMapper as mapper <<domain>>
+participant ShowProposalDTO as dto <<domain>>
+participant ShowProposal as proposal <<domain>>
+
+
+
+
+activate crm
+crm -> ui : enter
+activate ui
+    ui -> ctrl : create
+   activate ctrl
+
+
+ui-> ctrl: getPendingShowProposals()
+ctrl -> service**: create
+ctrl -> service:getPendingShowProposalsForCustomerRepresentative()
+   activate service
+   deactivate ctrl
+
+
+    service -> persistence**: repositories()
+   activate persistence
+    persistence -> factory**: create
+    persistence --> service: factory
+    deactivate persistence
+
+    service->factory: showRequest()
+        service->factory: showPropsosal()
+
+    activate factory
+deactivate service
+    deactivate ctrl
+    factory -> repo**: create
+        factory -> repo2**: create
+
+   factory -->service: show request repository
+   activate service
+
+    factory -->service: show proposal repository
+
+
+        deactivate factory
+
+
+        service -> repo: findAllByCustomer()
+        note right: gets all the show proposals of the \ncustomer with the NIF inserted by the user
+        activate repo
+        repo --> service : show requests
+        deactivate repo
+        service --> repo2: findPendingByShowRequest(show request)
+        repo2 --> service: show proposals
+        service -> mapper: toDTO(show proposals)
+        deactivate service
+        activate mapper
+        deactivate ctrl
+
+                  loop for each show proposal
+      mapper --> dto : SHowProposalDTO=toDTO(show proposal)
+                      activate dto
+                      deactivate dto
+                  end loop
+     mapper -->  service : ShowProposalDTOList
+           deactivate mapper
+activate service
+
+     service --> ctrl : ShowProposalDTOList
+          activate ctrl
+
+     deactivate service
+     ctrl --> ui: ShowProposalDTOList
+     deactivate ctrl
+        ui --> crm: displays show proposal of a customer and asks to choose one to activate/reject
+        crm -> ui: selects a show proposal
+        ui --> crm: asks if the customer wants to accept or reject the proposal
+        alt
+        crm -> ui: asks to accept
+        ui -> ctrl: updateStatus(String id, ShowProposalUpdateStatusDTO updateStatusDTO)
+        activate ctrl
+        ctrl -> service: updateStatus(id, updateStatusDTO)
+        note right:
+        deactivate ctrl
+        activate service
+        service -> proposal: acceptProposal(feedback)
+        activate proposal
+        deactivate service
+        deactivate proposal
+        note right: status changes to accepted
+        end
+        alt
+         crm -> ui: asks to reject
+                ui -> ctrl: rejectShowProposal(show proposal)
+                activate ctrl
+                ctrl -> service: updateStatus(id, updateStatusDTO)
+                deactivate ctrl
+                activate service
+                service -> proposal: rejectProposal(feedback)
+                activate proposal
+                deactivate service
+                deactivate proposal
+                note right: status changes to rejected
+        end
+           ui --> crm: shows a (in)successfull message of the operation
+
+       deactivate ui
+       @enduml

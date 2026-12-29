@@ -1,0 +1,37 @@
+<persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+             version="2.2">
+    <persistence-unit name="backoffice" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- Explicitly register framework entities -->
+        <class>eapli.framework.infrastructure.authz.domain.model.SystemUser</class>
+        <class>eapli.framework.infrastructure.authz.domain.model.RoleSet</class>
+        <class>eapli.framework.infrastructure.authz.domain.model.Role</class>
+        <class>eapli.framework.infrastructure.authz.domain.model.RoleAssignment</class>
+
+        <!-- Scan all packages for entities -->
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
+
+        <properties>
+            <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5432/database"/>
+            <property name="jakarta.persistence.jdbc.user" value="user"/>
+            <property name="jakarta.persistence.jdbc.password" value="password"/>
+
+            <!-- Update the database schema on startup instead of dropping and recreating -->
+            <property name="hibernate.show_sql" value="false"/>
+
+            <!-- Enable package scanning -->
+            <property name="hibernate.archive.autodetection" value="class, hbm"/>
+
+            <!-- Set a custom schema name to avoid conflicts -->
+            <property name="hibernate.default_schema" value="public"/>
+
+            <!-- Fix for sequence generation -->
+            <property name="hibernate.id.new_generator_mappings" value="true"/>
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <property name="hibernate.globally_quoted_identifiers" value="true"/>
+            <property name="hibernate.hbm2ddl.schema_gen.create_schemas" value="true"/>
+        </properties>
+    </persistence-unit>
+</persistence>

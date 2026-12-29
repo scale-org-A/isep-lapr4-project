@@ -1,0 +1,30 @@
+@startuml US235-SSD
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - List Show Requests of a Client
+
+autonumber
+
+actor "CRM Manager/Collaborator" as CRM
+participant ":System" as SYS
+
+activate CRM
+
+CRM -> SYS: Requests to list show requests
+activate SYS
+
+SYS --> CRM: Requests to select a client or show all
+deactivate SYS
+
+CRM -> SYS: Selects client
+activate SYS
+
+SYS --> SYS: Fetches show requests \nfor selected client
+
+SYS --> CRM: Displays list of show requests\n with status information
+deactivate SYS
+
+deactivate CRM
+@enduml

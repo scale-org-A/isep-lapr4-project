@@ -1,0 +1,98 @@
+@startuml
+
+
+class ShowProposalResource {
+    +getPendingShowProposals()
+    +updateStatus(String id, ShowProposalUpdateStatusDTO updateStatusDTO)
+
+}
+
+class RepositoryFactory {
+    + showProposalRepository(): ShowProposalRepository
+
+}
+
+class ShowProposalService{
+    + getPendingShowProposalsForCustomerRepresentative()
+    + updateStatus(id, updateStatusDTO)
+}
+
+
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+
+interface ShowRequestRepository {
+     + findAllByCustomer(): Iterable<Show Request>
+
+}
+
+
+interface ShowProposalRepository {
+     + findAllByShowRequest(): Iterable<Show Proposal>
+
+}
+
+
+
+
+
+class ShowProposalDTO {
+
+   }
+
+
+
+class ShowProposalMapper {
+    + toDto(Show Proposal): ShowProposalDTO
+    }
+
+
+class JpaShowRequestRepository {
+     + findAllByCustomer(): Iterable<Show Request>
+
+}
+
+class InMemoryShowRequestRepository {
+     + findAllByCustomer(): Iterable<Show Request>
+
+}
+
+class JpaShowProposalRepository {
+     + findAllByShowRequest(): Iterable<Show Proposal>
+
+
+}
+
+
+class JpaShowProposalRepository {
+     + findAllByShowRequest(): Iterable<Show Proposal>
+
+
+}
+
+class ShowProposal {
+     + acceptProposal(feedback)
+     + rejectProposal(feedback)
+
+
+}
+
+
+
+ShowProposalMapper "1" --> "*" ShowProposalDTO
+ShowProposalDTO "1" --> "1" ShowProposal
+PersistenceContext "1" --> "*" RepositoryFactory
+RepositoryFactory "1" --> "*" ShowProposalRepository
+RepositoryFactory "1" --> "*" ShowRequestRepository
+AcceptAndRejectShowProposalService "1" --> "1" PersistenceContext
+AcceptAndRejectShowProposalService "1" --> "1" ShowProposalMapper
+ShowProposalRepository "                1" <|.. "          1" JpaShowProposalRepository
+ShowProposalRepository "                1" <|.. "          1" InMemoryShowProposalRepository
+ShowRequestRepository "                1" <|.. "          1" JpaShowRequestRepository
+ShowRequestRepository "                1" <|.. "          1" InMemoryShowRequestRepository
+AcceptAndRejectShowProposalController "1" --> "1" AcceptAndRejectShowProposalService
+
+@enduml

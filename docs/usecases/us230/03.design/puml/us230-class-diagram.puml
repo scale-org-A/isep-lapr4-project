@@ -1,0 +1,46 @@
+@startuml
+
+
+class RegisterShowRequestController {
+    + registerShowRequest()
+}
+
+class RepositoryFactory {
+    + showRequestRepository(): ShowRequestRepository
+}
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+
+interface ShowRequestRepository {
+    + registerShowRequest(): Iterable<ShowRequest>
+}
+
+class JpaShowRequestRepository {
+    + registerShowRequest()
+}
+
+class InMemoryShowRequestRepository {
+    + registerShowRequest()
+
+}
+
+class ShowRequest{
+    + ShowRequest(ShowRequestDate, ShowDuration, ShowPlace, NumberOfDrones, ShowDescription)
+    - showRequestID: ID
+    - showDuration: ShowDuration
+    - showPlace: ShowPlace
+    - showRequestDate: ShowRequestDate
+    - showCollaborator: CRMCollaborator
+}
+
+RegisterShowRequestController "1" --> "1" ShowRequestRepository
+PersistenceContext "1" --> "*" RepositoryFactory
+RepositoryFactory "1" --> "*" ShowRequestRepository
+RegisterShowRequestController "1" --> "1" PersistenceContext
+ShowRequestRepository "                1" <|.. "          1" JpaShowRequestRepository
+ShowRequestRepository "                1" <|.. "          1" InMemoryShowRequestRepository
+RegisterShowRequestController "1" --> "1" ShowRequest
+@enduml

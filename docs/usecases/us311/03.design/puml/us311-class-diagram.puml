@@ -1,0 +1,71 @@
+@startuml
+
+package Domain {
+    class ShowProposal {
+        +id: String
+        +creationDate: Date
+        +status: ProposalStatus
+        +description: String
+        +droneModels: DroneModels
+        +addDrones: void
+    }
+    class DroneModel {
+        +id: String
+        +name: String
+        +amountInStock: Integer
+    }
+}
+
+package Repository {
+    interface ShowProposalRepository {
+        +save(ShowProposal): ShowProposal
+        +findById(String): Optional<ShowProposal>
+        +findByShowRequestId(String): List<ShowProposal>
+    }
+
+    interface DroneModelsRepository {
+        +findAll(): List<DroneModel>
+    }
+
+    interface RepositoryFactory {
+        +getShowProposalRepository(): ShowProposalRepository
+    }
+}
+
+package Controller {
+    class AddDronesToProposalController {
+        -authService: AuthorizationService
+        +addDronesToProposal(): boolean
+    }
+}
+
+package Service {
+    class AuthorizationService {
+        +ensureAuthenticatedUserHasRole(role: String): boolean
+    }
+    class AddDronesToProposalService {
+        -persistenceContext: PersistenceContext
+        +getAvailableDrones(): List<DroneModel>
+        +addDronesToProposal(showProposalId: String, drones: Map<DroneModel, Integer>): boolean
+    }
+}
+
+package UI {
+    class AddDronesToProposalUI {
+        -ctrl: AddDronesToProposalController
+        +execute(): boolean
+    }
+}
+
+AddDronesToProposalUI "1" -- "1" AddDronesToProposalController : uses >
+AddDronesToProposalController "1" -- "1" AuthorizationService : uses >
+AddDronesToProposalController "1" -- "1" AddDronesToProposalService : uses >
+AddDronesToProposalService "1" -- "1" PersistenceContext : uses >
+
+PersistenceContext "1" -- "1" RepositoryFactory : provides >
+RepositoryFactory "1" -- "1" ShowProposalRepository : provides >
+RepositoryFactory "1" -- "1" DroneModelsRepository : provides >
+ShowProposalRepository "1" -- "*" ShowProposal
+DroneModelsRepository "1" -- "*" DroneModel
+
+@enduml

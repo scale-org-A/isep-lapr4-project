@@ -1,0 +1,67 @@
+@startuml
+participant ListPreventiveMaintenanceUI as UI <<presentation>>
+participant ListPreventiveMaintenanceController as Controller <<application>>
+participant ListPreventiveMaintenanceService as Service <<application>>
+participant DroneRepository as Repo <<repository>>
+participant Drone as Drone <<domain>>
+participant "droneModel:DroneModel" as Model <<valueObject>>
+participant "totalUsage:UsageTime" as UsageVO <<valueObject>>
+participant PreventiveMaintenanceDTO as DTO <<dto>>
+participant "List<PreventiveMaintenanceDTO>" as ResultList <<collection>>
+
+group List Drones Needing Preventive Maintenance
+    activate UI
+    UI -> Controller : listPreventiveMaintenance(date)
+    activate Controller
+
+    ref over Controller : **(/reference_sds/Authorization)** Authorization Drone Tech 
+
+    Controller -> Service : listPreventiveMaintenance(date)
+    activate Service
+
+    ' obter todos os drones ativos
+    ref over Service : **(/reference_sds/drones)** List Available (Active) Drones
+
+    
+    loop for each available drone
+        Service -> Drone : getUsageTimeUntil(date)
+        activate Drone
+        Drone --> Service : UsageTime
+        deactivate Drone
+
+        Service -> UsageVO : totalMinutes()
+        activate UsageVO
+        UsageVO --> Service : usedMinutes
+        deactivate UsageVO
+
+        Service -> Drone : getDroneModel()
+        activate Drone
+        Drone --> Service : droneModel
+        deactivate Drone
+
+        Service -> Model : getMaintenanceThreshold()
+        activate Model
+        Model --> Service : thresholdHours
+        deactivate Model
+
+        alt usedMinutes > thresholdHours * 60
+            Service -> DTO : create(serialDroneNumber, droneModelName, usedMinutes, thresholdHours)
+            activate DTO
+            DTO --> Service : dto
+            deactivate DTO
+
+            Service -> ResultList : add(dto)
+            activate ResultList
+            deactivate ResultList
+        end
+    end
+
+    Service --> Controller : List<PreventiveMaintenanceDTO> DronesListDTO
+    deactivate Service
+
+    Controller --> UI : DronesListDTO
+    deactivate Controller
+
+end
+deactivate UI
+@enduml

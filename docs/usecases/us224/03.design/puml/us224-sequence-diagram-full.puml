@@ -1,0 +1,98 @@
+@startuml
+
+actor CRMManager as crm
+
+participant DisableRepresentativeUI as ui <<presentation>>
+participant DisableRepresentativeController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database CustomerRepresentativeRepository as repo <<repository>>
+participant CustomerRepresentativeDTOMapper as mapper
+participant CustomerRepresentativeDTO as dto
+participant CustomerRepresentative as rep <<domain>>
+
+activate crm
+crm --> ui : enter
+activate ui
+    ui --> ctrl : create
+    activate ctrl
+
+    'creation of components
+    ctrl --> mapper: create
+    activate mapper
+    ctrl --> persistence: repositories()
+    activate persistence
+    deactivate ctrl
+    persistence --> factory: create
+    deactivate mapper
+    activate factory
+    persistence --> ctrl: factory
+    deactivate factory
+    activate ctrl
+    deactivate persistence
+
+    ctrl --> factory: customerRepresentativeRepository()
+    activate factory
+    factory --> repo: create
+    activate repo
+    factory --> ctrl: customerRepresentativeRepository
+    deactivate factory
+    ui --> ctrl: listCustomerRepresentatives()
+
+    'get the list to show to the crm
+    ctrl --> repo: findAllCustomerRepresentatives()
+    repo --> ctrl: list with all customer representatives
+    deactivate repo
+
+    'do the conversion to dto
+            ctrl --> mapper : toDTOlist(customersList)
+                deactivate ctrl
+                activate mapper
+                    loop for each customerRepresentative in customerRepresentativesList
+                        mapper --> dto : CustomerRepresentativeDTO = toDTO(customerRepresentativesList)
+                            activate dto
+                            deactivate dto
+                    end loop
+                    mapper --> ctrl : customerRepresentativeDTOList
+                    activate ctrl
+                deactivate mapper
+                    ctrl --> ui : customerRepresentativeDTOList
+                    deactivate ctrl
+    deactivate ctrl
+
+    '1st interaction of ui and crm
+    ui --> crm: lists all the customer representatives
+    crm --> ui: selects the representative to disable
+
+    ui --> ctrl : disableCustomerRepresentative(representativeID)
+    activate ctrl
+
+    'reverse the conversion
+    ctrl-->repo: findCustomerRepresentativebyId(representativeID)
+    activate repo
+
+    repo -->ctrl: customer representative
+    deactivate repo
+
+    'disabling customer representative...
+    ctrl-->rep: disableCustomerRepresentative()
+    deactivate ctrl
+    activate rep
+
+    rep-->ctrl: disabled customer representative
+    deactivate rep
+    activate ctrl
+
+    ctrl --> repo: saveDisabledCustomerRepresentative(customerRepresentative)
+    activate repo
+
+    ctrl-->ui: disabled customer representative
+    deactivate repo
+    deactivate ctrl
+
+    ui-->crm: show disabled customer representative
+    deactivate ui
+
+
+    @enduml
+

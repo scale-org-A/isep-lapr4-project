@@ -1,0 +1,49 @@
+@startuml
+participant ListDroneMaintenanceHistoryUI as UI <<presentation>>
+participant ListDroneMaintenanceHistoryController as Controller <<application>>
+participant ListDroneMaintenanceHistoryDTOService as Service <<application>>
+participant PersistenceContext as Context <<application>>
+database JpaDroneRepository as Repository <<repository>>
+participant Drone as DomainDrone <<domain>>
+
+-> UI : Select Drone, Specify Start Date and End Date 
+
+group List Maintenance History of the Chosen Drone Between Two Dates
+    
+    activate UI
+
+    UI -> Controller : listMaintenanceHistory(maintenanceHistoryCriteriaDTO)
+    activate Controller
+
+    ref over Controller : **(/reference_sds/Authorization)** Authorization Drone Tech 
+
+
+    Controller -> Service : getMaintenanceHistoryDTOs(serial, startDate, endDate)
+    activate Service
+
+    Service -> Context : repositories().drones()
+    activate Context
+    Context --> Service : DroneRepository
+    deactivate Context
+
+    Service -> Repository : findDroneBySerialNumber(new DroneSerialNumber(serial))
+    activate Repository
+    Repository --> Service : Drone
+    deactivate Repository
+
+    Service -> DomainDrone : getDroneMaintenanceRecords()
+    activate DomainDrone
+    DomainDrone --> Service : List<DroneMaintenanceRecord> records
+    deactivate DomainDrone
+
+    ref over Service : Filter Records By Date 
+
+    Service --> Controller : List<DroneMaintenanceRecordDTO> dtoFilteredRecords
+    deactivate Service
+
+    Controller --> UI : dtoFilteredRecords
+    deactivate Controller
+end
+deactivate UI
+
+@enduml

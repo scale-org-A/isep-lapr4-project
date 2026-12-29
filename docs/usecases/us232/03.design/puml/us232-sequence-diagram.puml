@@ -1,0 +1,119 @@
+@startuml
+
+actor CRMCollaborator as crm
+
+participant SearchFigureUI as ui <<presentation>>
+participant SearchFigureController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database FigureRepository as repo <<repository>>
+participant FigureDTOMapper as mapper
+participant FigureDTO as dto
+
+
+activate crm
+crm --> ui : enter
+activate ui
+    ui --> ctrl : create
+    activate ctrl
+    ctrl-->mapper**: create
+    ctrl --> persistence**: repositories()
+   activate persistence
+    persistence --> factory**: create
+    persistence --> ctrl: factory
+        deactivate persistence
+
+    ctrl-->factory: figure()
+    activate factory
+
+    factory --> repo**: create
+    factory --> ctrl: figure repository
+        deactivate factory
+
+    deactivate ctrl
+    ui --> crm: asks if the search is by category, keyword or both
+    crm --> ui: selects an option
+
+    alt category filter
+    ui --> crm: asks for the category name
+    crm --> ui: gives a category name
+    ui --> ctrl: searchFigureByCategory(category name)
+    activate ctrl
+    ctrl --> repo: findByCategoryName(category name)
+    activate repo
+    repo --> ctrl: figures
+    deactivate repo
+    ctrl --> mapper: toDTO(figures)
+    deactivate ctrl
+    activate mapper
+    loop for each figure in figures
+    mapper --> dto : FigureDTO=toDTO(figure)
+     activate dto
+     deactivate dto
+     end loop
+     mapper --> ctrl: FigureDTOList
+     deactivate mapper
+     activate ctrl
+    ctrl --> ui: FigureDTOList
+    deactivate ctrl
+    ui --> crm: shows figures with category name requested
+     deactivate mapper
+
+    else keyword filter
+    ui --> crm: asks for the keyword
+    crm --> ui: gives a keyword
+    ui --> ctrl: searchFigureByKeyword(keyword)
+    activate ctrl
+    ctrl --> repo: findByKeyword(keyword)
+    activate repo
+    repo --> ctrl: figures
+    deactivate repo
+    ctrl --> mapper: toDTO(figures)
+    deactivate ctrl
+    activate mapper
+    loop for each figure in figures
+    mapper --> dto : FigureDTO=toDTO(figure)
+     activate dto
+     deactivate dto
+     end loop
+
+        mapper --> ctrl: FigureDTOList
+          deactivate mapper
+          activate ctrl
+         ctrl --> ui: FigureDTOList
+         deactivate ctrl
+         ui --> crm: shows figures with keyword requested
+          deactivate mapper
+
+        else both filter
+         ui --> crm: asks for the category name and keyword
+         crm --> ui: gives a category name and keyword
+         ui --> ctrl: searchFigureByCategoryAndKeyword(category name, keyword)
+         activate ctrl
+         ctrl --> repo: findByCategoryAndKeyword(category name, keyword)
+         activate repo
+         repo --> ctrl: figures
+         deactivate repo
+         ctrl --> mapper: toDTO(figures)
+         deactivate ctrl
+         activate mapper
+         loop for each figure in figures
+         mapper --> dto : FigureDTO=toDTO(figure)
+          activate dto
+          deactivate dto
+          end loop
+
+        mapper --> ctrl: FigureDTOList
+          deactivate mapper
+          activate ctrl
+         ctrl --> ui: FigureDTOList
+         deactivate ctrl
+         ui --> crm: shows figures with keyword requested
+          deactivate mapper
+          end
+
+
+
+
+               deactivate ui
+       @enduml

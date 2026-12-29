@@ -1,0 +1,74 @@
+@startuml
+
+actor CRMManager  as crm
+
+participant UI as ui <<presentation>>
+participant GenerateAndValidateDocumentController as ctrl <<application>>
+participant GenerateAndValidateDocumentService as service <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database ShowProposalRepository as repo <<repository>>
+participant ProposalDocumentParser as parser <<application>>
+participant ShowProposal as proposal <<domain>>
+activate crm
+crm -> ui : enter
+activate ui
+    ui -> ctrl : create
+    ui -> ctrl : findAllShowProposalsDraft()
+    activate ctrl
+   ctrl -> service **: create
+   ctrl ->service: findAllShowProposalDraft()
+   deactivate ctrl
+    activate service
+
+    service -> persistence**: repositories()
+   activate persistence
+    persistence -> factory**: create
+    persistence --> service: factory
+    deactivate persistence
+
+    service->factory: showProposal()
+    activate factory
+deactivate service
+    factory -> repo**: create
+   factory -->service: show proposal repository
+        deactivate factory
+        activate service
+
+        service -> repo: findByStatus(status)
+        note right: gets all the show proposals
+        activate repo
+        repo --> service : show proposals
+        deactivate repo
+
+     service --> ctrl: show proposals
+     deactivate service
+     activate ctrl
+
+     ctrl --> ui: show proposals
+     deactivate ctrl
+        ui --> crm: displays all show proposals
+        crm -> ui: selects a show proposal to validate and generate proposal
+
+             ui -> ctrl :generateAndValidateDocument(selectedProposal)
+             activate ctrl
+             ctrl -> service:generateAndValidateDocument(selectedProposal)
+             deactivate ctrl
+             activate service
+             service -> parser: generateProposalDocument(proposal, template);
+             note right: the plugin to generate is chosen based\n on the plugin saved in template
+             activate parser
+             parser --> service: templateReplaced
+             service -> parser: validateDocument(templateReplaced)
+             parser --> service:document
+             deactivate parser
+             service -> proposal: saveDocument(document)
+             service --> ctrl: (in)(successfull) message
+             activate ctrl
+            ctrl --> ui: (in)(successfull) message
+            deactivate ctrl
+
+             ui --> crm: sends an in(successfull) message
+
+       deactivate ui
+       @enduml

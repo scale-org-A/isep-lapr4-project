@@ -1,0 +1,82 @@
+<%- include('./partials/header') %>
+
+<main class="min-h-screen bg-gray-100">
+  <!-- Hero Section -->
+  <section class="bg-primary py-20">
+    <div class="container mx-auto px-4">
+      <div class="flex flex-col items-center text-center">
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
+          Welcome to ShoDrone
+        </h1>
+        <p class="text-xl text-white mb-8 max-w-2xl">
+          The complete solution for drone show management, from planning to execution.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4">
+          <a href="/auth/login" class="btn bg-white text-primary hover:bg-gray-100">
+            Login
+          </a>
+          <a href="/dashboard" class="btn bg-secondary text-white hover:bg-secondary-dark">
+            Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="py-16">
+    <div class="container mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-12">Key Features</h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Feature 1 -->
+        <div class="card">
+          <div class="rounded-full bg-primary-light p-4 w-16 h-16 flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">Drone Management</h3>
+          <p class="text-gray-600">Easily manage your drone fleet, models, and inventory status.</p>
+        </div>
+        
+        <!-- Feature 2 -->
+        <div class="card">
+          <div class="rounded-full bg-primary-light p-4 w-16 h-16 flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">Show Requests</h3>
+          <p class="text-gray-600">Create and manage customer show requests with detailed specifications.</p>
+        </div>
+        
+        <!-- Feature 3 -->
+        <div class="card">
+          <div class="rounded-full bg-primary-light p-4 w-16 h-16 flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">Customer Management</h3>
+          <p class="text-gray-600">Track customer information, representatives, and history.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- CTA Section -->
+  <section class="bg-secondary py-16">
+    <div class="container mx-auto px-4 text-center">
+      <h2 class="text-3xl font-bold text-white mb-4">Ready to get started?</h2>
+      <p class="text-white mb-8 max-w-2xl mx-auto">
+        Start managing your drone shows more efficiently today.
+      </p>
+      <a href="/auth/login" class="btn bg-white text-secondary hover:bg-gray-100">
+        Login Now
+      </a>
+    </div>
+  </section>
+</main>
+
+<%- include('./partials/footer') %> 

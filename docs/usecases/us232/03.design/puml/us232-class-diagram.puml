@@ -1,0 +1,114 @@
+@startuml
+
+
+class SearchFigureController {
+  + searchFigureByCategory(category name)
+  + searchFigureByKeyword(keyword)
+  + searchFigureByCategoryAndKeyword(category name, keyword)
+
+}
+
+class RepositoryFactory {
+    + figureRepository(): FigureRepository
+}
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+
+interface FigureRepository {
+
+  + findAllPublicFigures(): Iterable<Figure>
+  + findAllActiveFigures(): Iterable<Figure>
+  + findByID(figureDTO.getID): Figure
+  + findByCategory(): Iterable<Figure>
+  + findByKeyword(): Iterable<Figure>
+  + findByCategoryAndKeyword(): Iterable<Figure>
+
+
+}
+
+
+class FigureDTO {
+      - FigureCode: String
+      - FigureCategoryName: String
+      - Keywords: List<String>
+      - Version: String
+      - Description: String
+
+}
+
+
+
+class FigureDTOMapper {
+    + toDTO(figures): List<FigureDTO>
+}
+
+
+class JpaFigureRepository {
+
+  + findAllPublicFigures(): Iterable<Figure>
+  + findAllActiveFigures(): Iterable<Figure>
+  + findByID(figureDTO.getID): Figure
+  + findByCategory(): Iterable<Figure>
+  + findByKeyword(): Iterable<Figure>
+  + findByCategoryAndKeyword(): Iterable<Figure>
+
+}
+
+class InMemoryFigureRepository {
+
+
+  + findAllPublicFigures(): Iterable<Figure>
+  + findAllActiveFigures(): Iterable<Figure>
+  + findByID(figureDTO.getID): Figure
+  + findByCategory(): Iterable<Figure>
+  + findByKeyword(): Iterable<Figure>
+  + findByCategoryAndKeyword(): Iterable<Figure>
+
+
+}
+
+
+ class Figure <<Aggregate Root>> {
+    + decommissionFigure()
+  }
+
+   class FigureId <<vo>> <<aggregate identifier>>
+    class FigureDescription <<vo>>
+    class FigureVersion <<vo>>
+    class DSLProgram <<vo>>
+    class Keyword <<vo>>
+
+    enum FigureCatalogueStatus <<Enum>> {
+      Active
+      Decommissioned
+    }
+
+      class ExclusivityClause <<vo>>
+      class ExclusivityDate <<vo>>
+
+
+
+
+FigureDTOMapper "1" --> "*" FigureDTO
+PersistenceContext "1" --> "*" RepositoryFactory
+RepositoryFactory "1" --> "*" FigureRepository
+SearchFigureController "1" --> "1" PersistenceContext
+SearchFigureController "1" --> "1" FigureDTOMapper
+FigureRepository "                1" <|.. "          1" JpaFigureRepository
+FigureRepository "                1" <|.. "          1" InMemoryFigureRepository
+ Figure *-- FigureId
+  Figure *-- FigureDescription
+  Figure *-- FigureVersion
+  Figure --> DSLProgram
+  Figure *-- Report
+  Figure *-- FigureCatalogueStatus
+  Figure --> ExclusivityClause
+  Figure "1" -- "*" Keyword
+  ExclusivityClause *-- ExclusivityDate
+  FigureDTO "1" --> "1" Figure
+  FigureRepository "1" --> "*" Figure
+SearchFigureController "1" --> "1" FigureRepository
+@enduml

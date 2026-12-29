@@ -1,0 +1,37 @@
+@startuml
+participant ListDroneMaintenanceHistoryController as Controller <<application>>
+participant ListDronesDTOService as Service <<application>>
+participant DroneRepository as Repo <<repository>>
+participant DroneDTOMapper as Mapper <<mapper>>
+
+
+group List Available (Active) Drones
+
+    activate Controller
+
+    Controller -> Service : getAllDroneDTOs()
+    activate Service
+
+    Service -> Repo : findAllActiveDrones()
+    activate Repo
+    Repo --> Service : Iterable<Drone>
+    deactivate Repo
+
+    loop for each drone in Iterable<Drone>
+        Service -> Mapper : toDTO(drone)
+        activate Mapper
+        Mapper --> Service : DroneDTO
+        deactivate Mapper
+
+        Service -> Service : result.add(DroneDTO)
+    end
+
+    Service --> Controller : Iterable<DroneDTO> droneDTOs
+    deactivate Service
+
+    deactivate Controller
+
+end
+
+deactivate UI
+@enduml

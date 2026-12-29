@@ -1,0 +1,63 @@
+@startuml
+
+actor "Drone Tech" as dt
+
+participant ListMaintenanceTypeUI as ui <<presentation>>
+participant ListMaintenanceTypeController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database MaintenanceTypeRepository as maintenanceTypeRepo <<repository>>
+participant MaintenanceTypeMapper as mapper <<mapper>>
+participant MaintenanceTypeDTO as maintenanceTypeDTO <<dto>>
+
+activate dt
+dt -> ui : enter
+activate ui
+
+    'creation of controller
+    ui -> ctrl**: create
+    activate ctrl
+
+    ctrl -> persistence : repositories()
+    activate persistence
+    persistence -> factory **: create
+    persistence --> ctrl : factory
+    deactivate persistence
+
+    ctrl -> factory : maintenanceTypes()
+    activate factory
+    factory -> maintenanceTypeRepo **: create
+    factory --> ctrl : maintenanceTypeRepo
+    deactivate factory
+
+    dt -> ui: asks to list maintenance types
+
+    'list maintenance type
+    ui -> ctrl : listMaintenanceType()
+
+    ctrl -> maintenanceTypeRepo: findAllMaintenanceTypes()
+
+    activate maintenanceTypeRepo
+    maintenanceTypeRepo --> ctrl: list of maintenance types
+    deactivate maintenanceTypeRepo
+
+    'conversion to dto
+    ctrl -> mapper: toDTOList(maintenanceTypes)
+    activate mapper
+    loop for each maintenanceType in maintenanceTypes
+                            mapper -> maintenanceTypeDTO : MaintenanceTypeDTO = toDTO(maintenanceTypes)
+                                activate maintenanceTypeDTO
+                                deactivate maintenanceTypeDTO
+                        end loop
+        mapper --> ctrl: maintenanceTypeDTOList
+        deactivate mapper
+
+
+    ctrl --> ui : list of maintenance types
+    deactivate ctrl
+
+    ui --> dt : show list of maintenance types
+
+deactivate ui
+deactivate dt
+@enduml

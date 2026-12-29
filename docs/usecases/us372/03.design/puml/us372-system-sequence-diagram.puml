@@ -1,0 +1,86 @@
+@startuml
+actor "Customer Representative" as User
+participant ProposalsPageUI as UI <<presentation>>
+participant APIClient as APIClient <<infrastructure>>
+participant BrowserHTTP as Browser <<infrastructure>>
+participant ShowProposalResource as Resource <<presentation>>
+participant ShowProposalService as Service <<application>>
+participant ShowProposalRepository as Repo <<repository>>
+participant AuthorizationService as Authz <<application>>
+participant CustomerRepRepo as RepRepo <<repository>>
+participant ScheduledList as ScheduledList <<collection>>
+participant ScheduledShowDTO as DTO <<dto>>
+participant ShowProposal as SP <<domain>>
+participant ShowRequest as Req <<domain>>
+
+activate User
+User -> UI : load "/proposals"
+activate UI
+
+UI -> APIClient : getScheduledShows(token)
+activate APIClient
+APIClient -> Browser : GET /api/showproposal/scheduled
+activate Browser
+Browser -> Resource : getScheduledShows()
+activate Resource
+
+Resource -> Service : getScheduledShowsForCustomerRepresentative()
+activate Service
+
+Service -> Repo : findByStatus(ACCEPTED)
+activate Repo
+Repo --> Service : acceptedList
+deactivate Repo
+
+Service -> Authz : session()
+activate Authz
+Authz --> Service : sessionOpt
+deactivate Authz
+
+alt no session
+    Service --> Resource : []
+else session valid
+    Service -> RepRepo : findByEmail(user.email)
+    activate RepRepo
+    RepRepo --> Service : rep
+    deactivate RepRepo
+
+    alt no customer
+        Service --> Resource : []
+    else valid customer
+        Service -> ScheduledList : create list
+        activate ScheduledList
+        deactivate ScheduledList
+
+        loop for each SP in acceptedList
+            Service -> SP : getShowRequest
+            activate SP
+            SP --> Service : req
+            deactivate SP
+
+            alt req.getCustomer() = rep.getCustomer()
+                Service -> DTO : create ScheduledShowDTO
+                activate DTO
+                DTO --> Service : dto
+                deactivate DTO
+
+                Service -> ScheduledList : add dto
+            end
+        end
+
+        Service --> Resource : ScheduledListDTO
+    end
+end
+
+deactivate Service
+Resource --> Browser : ScheduledListDTO
+deactivate Resource
+Browser --> APIClient : ScheduledListDTO
+deactivate Browser
+APIClient --> UI : ScheduledListDTO
+deactivate APIClient
+
+UI -> User : render calendar with scheduled shows
+deactivate UI
+deactivate User
+@enduml

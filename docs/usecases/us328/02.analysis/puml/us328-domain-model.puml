@@ -1,0 +1,33 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+package DRONE <<Aggregate>> {
+  class Drone <<Aggregate Root>> {
+    + getDroneSerialNumber(): DroneSerialNumber
+    + getUsageTimeUntil(date: LocalDate): UsageTime
+    + getDroneModel(): DroneModel
+  }
+  
+  class DroneSerialNumber <<vo>> <<aggregate identifier>>
+  class UsageTime <<vo>> {
+    + totalMinutes(): long
+  }
+  
+  class DroneModel <<vo>> {
+    + getMaintenanceThreshold(): MaintenanceThreshold
+  }
+  
+  class MaintenanceThreshold <<vo>> {
+    + toMinutes(): long
+  }
+
+  Drone *-- DroneSerialNumber
+  Drone *-- UsageTime
+  Drone "1" -- "1" DroneModel
+  DroneModel *-- MaintenanceThreshold
+}
+
+@enduml

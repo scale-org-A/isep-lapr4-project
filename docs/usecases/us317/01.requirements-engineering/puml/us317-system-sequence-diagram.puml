@@ -1,0 +1,22 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Mark Show Proposal as Accepted
+
+autonumber
+
+actor "Customer Representative" as CR
+participant ":System" as System
+
+activate CR
+
+CR -> System : Requests to mark a given show proposal as accepted
+activate System
+
+System --> CR : Shows success message
+deactivate System
+deactivate CR
+
+@enduml

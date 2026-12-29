@@ -1,0 +1,63 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide circle
+hide methods
+
+package "<<aggregate>>" {
+    class SystemUser {
+        ID
+        Name
+        Email
+        Password
+        PhoneNumber
+        ActiveStatus
+        CreatedOn
+    }
+}
+
+package "<<aggregate>>" {
+    class Admin {
+        ID
+        Name
+        Email
+        Password
+    }
+}
+
+package "<<aggregate>>" {
+    enum Role {
+        - Admin
+        - CRMCollaborator
+        - CRMManager
+        - Customer
+        - DroneTech
+    }
+}
+
+enum UserStatus {
+    - Active
+    - Disabled
+}
+
+
+
+Admin "1" -- "*" SystemUser: views >
+SystemUser "1" -- "1" Role: has >
+SystemUser "1" -- "1" UserStatus: has >
+
+
+note right of SystemUser
+  Email must be from
+  showdrone.com domain
+end note
+
+
+note right of UserStatus
+  Must be defined
+  for each user
+end note
+
+@enduml

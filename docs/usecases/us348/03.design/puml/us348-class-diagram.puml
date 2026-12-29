@@ -1,0 +1,61 @@
+@startuml
+
+
+package UI {
+    class GenerateShowUI {
+        - GenerateShowController ctrl
+        + doShow(): boolean
+        + headline(): String
+    }
+}
+
+package Controller {
+    class GenerateShowController {
+        - GenerateShowService service
+        + generateShow(files: List<String>): boolean
+    }
+}
+
+package Service {
+    class GenerateShowService {
+        - ShowGenerator showGenerator
+        + generateShow(files: List<String>): boolean
+    }
+}
+
+package Infrastructure {
+    class GrammarContext {
+        + grammarTools(): GrammarToolFactory
+    }
+
+    interface GrammarToolFactory {
+        + getShowGenerator(): ShowGenerator
+    }
+}
+
+package Domain {
+    interface ShowGenerator {
+        + generateShow(files: List<String>): boolean
+    }
+
+    class ShowGenerationService {
+        - ShowGenerationProgram generator
+        + generateShow(files: List<String>): boolean
+    }
+
+    class ShowGenerationProgram {
+        + buildFinalOutput()
+    }
+}
+
+
+GenerateShowUI <-- GenerateShowController
+GenerateShowController "1" --> "1" GenerateShowService
+GenerateShowService --> GrammarContext
+GrammarContext "1" --> "1" GrammarToolFactory
+GenerateShowService --> ShowGenerator
+ShowGenerationService ..|> ShowGenerator : implements
+GrammarToolFactory --> ShowGenerationService : returns
+ShowGenerationService --down> ShowGenerationProgram
+
+@enduml

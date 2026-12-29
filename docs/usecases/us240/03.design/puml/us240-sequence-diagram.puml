@@ -1,0 +1,106 @@
+@startuml
+
+actor "Drone Tech" as dt
+
+participant CreateDroneModelUI as ui <<presentation>>
+participant CreateDroneModelController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database DroneModelRepository as modelRepo <<repository>>
+database ProgrammingLanguageRepository as langRepo <<repository>>
+participant ProgrammingLanguageDTOMapper as langMapper <<mapper>>
+participant DroneModel as droneModel <<domain>>
+participant DroneWindBehaviour as windBehaviour <<domain>>
+
+activate dt
+dt --> ui : enter
+activate ui
+
+    'creation of controller
+    ui --> ctrl **: create
+    activate ctrl
+
+    ctrl --> persistence : repositories()
+    activate persistence
+    persistence --> factory **: create
+    persistence --> ctrl : factory
+    deactivate persistence
+
+    ctrl --> factory : droneModels()
+    activate factory
+    factory --> modelRepo **: create
+    factory --> ctrl : droneModelRepo
+    deactivate factory
+
+    ctrl --> factory : programmingLanguages()
+    activate factory
+    factory --> langRepo **: create
+    factory --> ctrl : programmingLanguageRepo
+    deactivate factory
+
+    ctrl --> langMapper **: create
+    deactivate ctrl
+
+    'first get programming languages
+    ui --> ctrl : listProgrammingLanguages()
+    activate ctrl
+    ctrl --> langRepo : findAllProgrammingLanguages()
+    activate langRepo
+    langRepo --> ctrl : List<ProgrammingLanguage>
+    deactivate langRepo
+    ctrl --> langMapper : toDTOList(List<ProgrammingLanguage>)
+    activate langMapper
+    langMapper --> ctrl : List<ProgrammingLanguageDTO>
+    deactivate langMapper
+    ctrl --> ui : List<ProgrammingLanguageDTO>
+    deactivate ctrl
+
+    ui --> dt: asks for drone model name
+    dt --> ui: enters drone model name
+    
+    ui --> dt: display programming languages
+    dt --> ui: selects programming language
+    
+    ui --> dt: asks for wind behavior parameters (min speed, max speed, drift, safe to fly)
+
+    dt --> ui: enters wind behavior parameters
+    
+    'create wind behavior list
+    ui --> ctrl : createWindBehaviourList(maxSpeeds, minSpeeds, drifts, safeToFly)
+    activate ctrl
+    
+    loop for each set of parameters
+        ctrl --> windBehaviour: DroneWindBehaviour(maxSpeed, minSpeed, drift, safeToFly)
+    end
+    
+    ctrl --> ui : List<DroneWindBehaviour>
+    deactivate ctrl
+    
+    'create and save drone model
+    ui --> ctrl : createDroneModel(name, droneWindBehaviourList, language)
+    activate ctrl
+
+    'redo the conversion
+    ctrl --> langRepo: findProgrammingLanguageByID(languageId)
+    activate langRepo
+    langRepo --> ctrl: language
+    deactivate langRepo
+    
+    ctrl --> droneModel: DroneModel(droneModelName, droneWindBehaviourList, language)
+    activate droneModel
+    droneModel --> ctrl: droneModel
+    deactivate droneModel
+    
+    ctrl --> modelRepo: save(droneModel)
+    activate modelRepo
+    modelRepo --> ctrl: saved DroneModel
+    deactivate modelRepo
+    
+    ctrl --> ui : saved DroneModel
+    deactivate ctrl
+    
+    ui --> dt : show success message
+
+deactivate ui
+deactivate dt
+@enduml

@@ -1,0 +1,57 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+skinparam class {
+    BackgroundColor<<Entity>> Moccasin
+    BackgroundColor<<value object>> Azure
+    BackgroundColor<<Event>> MediumAquaMarine
+    BackgroundColor<<Service>> MistyRose
+    ArrowColor DarkSlateGrey
+}
+
+skinparam package {
+    BackgroundColor Azure
+    packageLayout grid
+    packageColumn 2
+}
+
+package DRONEMODEL <<Aggregate>> {
+  class DroneModel <<Aggregate Root>> {
+    + createDroneModel()
+    + specifyProgrammingLanguage()
+  }
+  class DroneModelId <<vo>> <<aggregate identifier>>
+  class DroneModelName <<vo>>
+  class DroneWindBehavior <<vo>>
+  DroneModel *-- DroneModelId
+  DroneModel *-- DroneModelName
+  DroneModel *-- DroneWindBehavior
+}
+
+package DRONETECH <<Aggregate>> {
+  class DroneTech <<Aggregate Root>> {
+  }
+}
+
+package PROGRAMMINGLANGUAGE <<Aggregate>> {
+  class ProgrammingLanguage <<Aggregate Root>> {
+    + registerLanguage()
+    + updateLanguage()
+  }
+  class LanguageId <<vo>> <<aggregate identifier>>
+  class LanguageName <<vo>>
+  class LanguageVersion <<vo>>
+
+  ProgrammingLanguage *-- LanguageId
+  ProgrammingLanguage *-- LanguageName
+  ProgrammingLanguage *-- LanguageVersion
+  DroneModel "*" --> "1"ProgrammingLanguage: has
+}
+
+DroneTech --> DroneModel: creates
+
+
+@enduml

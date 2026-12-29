@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>lapr4</groupId>
+        <artifactId>shodrone</artifactId>
+        <version>0.1.0</version>
+    </parent>
+
+    <groupId>lapr4-app-console</groupId>
+    <artifactId>App-Console</artifactId>
+    <packaging>jar</packaging>
+
+    <name>shodrone.core.app.console</name>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>lapr4-backoffice-app</groupId>
+            <artifactId>BackOffice-App</artifactId>
+            <version>${project.parent.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>lapr4-app-infrastructure</groupId>
+            <artifactId>App-Infrastructure</artifactId>
+            <version>0.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>lapr4-app-persistence-impl</groupId>
+            <artifactId>App-Persistence</artifactId>
+            <version>0.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>lapr4-showproposal-plugin</groupId>
+            <artifactId>ShowProposal-Plugin</artifactId>
+            <version>${project.parent.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>lapr4-core-boostrappers</groupId>
+            <artifactId>Bootstrappers</artifactId>
+            <version>0.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>lapr4-app-plugins-impl</groupId>
+            <artifactId>App-Plugins</artifactId>
+            <version>0.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bitbucket.pag_isep.eapliframework</groupId>
+            <artifactId>eapli.framework.core</artifactId>
+            <version>26.0.3_RELEASE</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bitbucket.pag_isep.eapliframework</groupId>
+            <artifactId>eapli.framework.infrastructure.authz</artifactId>
+            <version>26.0.3_RELEASE</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+        </plugins>
+    </build>
+</project>

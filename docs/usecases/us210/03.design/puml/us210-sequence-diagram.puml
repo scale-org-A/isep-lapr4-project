@@ -1,0 +1,122 @@
+@startuml
+actor User
+participant RunApp as App <<application>>
+participant LoginAction as LA <<application>>
+participant LoginUI as UI <<presentation>>
+participant AuthenticationCredentialHandler as ACH <<application>>
+participant AuthzRegistry as Registry <<factory>>
+participant AuthenticationService as AuthService <<service>>
+database UserRepository as Repo <<repository>>
+participant SystemUser as SUser <<domain>>
+participant AuthorizationService as AuthzService <<service>>
+participant UserSession as Session <<domain>>
+participant MainMenu as MainMenu <<presentation>>
+participant Menu as Menu <<presentation>>
+participant MenuRenderer as MenuRenderer <<presentation>>
+
+activate User
+User --> App : enter
+activate App
+App --> LA** : creates
+activate LA
+LA --> UI : show()
+activate UI
+UI --> User : Display login form
+User --> UI : Enter credentials (username, password)
+UI --> ACH : authenticated(username, password)
+activate ACH
+ACH --> Registry : authenticationService()
+activate Registry
+Registry --> ACH : Return AuthenticationService
+deactivate Registry
+ACH --> AuthService : authenticate(username, password)
+activate AuthService
+AuthService --> Repo : retrieveUser(username)
+activate Repo
+Repo --> AuthService : Return SystemUser
+deactivate Repo
+AuthService --> SUser : passwordMatches(password, encoder)
+activate SUser
+SUser --> AuthService : Return boolean (match result)
+deactivate SUser
+
+alt Authentication successful
+    AuthService --> AuthzService : createSessionForUser(systemUser)
+    activate AuthzService
+    AuthzService --> Session : new UserSession(systemUser)
+    activate Session
+    Session --> AuthzService : Return session
+    deactivate Session
+    AuthzService --> AuthService : Return session
+    deactivate AuthzService
+    AuthService --> ACH : Return success
+    deactivate AuthService
+    ACH --> UI : Return authenticated status
+    deactivate ACH
+    UI --> LA : Authentication successful
+    deactivate UI
+    LA --> App : Return success
+    deactivate LA
+    App --> MainMenu** : creates
+    App --> MainMenu : mainLoop()
+    activate MainMenu
+    MainMenu --> MainMenu : show()
+    activate MainMenu
+    MainMenu --> MainMenu : doShow()
+    activate MainMenu
+    MainMenu --> MainMenu : buildMainMenu()
+    activate MainMenu
+    MainMenu --> AuthzService : isAuthenticatedUserAuthorizedTo(Roles.X, Roles.Y, ...)
+    activate AuthzService
+    AuthzService  --> Session : authenticatedUser()
+    activate Session
+    Session --> AuthzService  : SystemUser
+    deactivate Session
+    AuthzService  --> SystemUser : hasAny(RoleSet)
+    activate SystemUser
+    SystemUser --> AuthzService  : true
+    deactivate SystemUser
+
+    AuthzService  --> MainMenu : true
+    deactivate AuthzService
+
+    deactivate MainMenu
+
+    deactivate MainMenu
+
+    MainMenu --> Menu : buildRoleMenu()
+
+    activate Menu
+    deactivate Menu
+    MainMenu --> MainMenu : addSubMenu(Menu)
+    activate MainMenu
+    deactivate MainMenu
+
+    deactivate MainMenu
+
+    MainMenu --> MenuRenderer** : new HorizontalMenuRenderer(Menu, MenuItemRenderer.DEFAULT)
+    activate MenuRenderer
+
+    MenuRenderer --> User : show()
+    deactivate App
+    deactivate MainMenu
+
+    deactivate User
+else Authentication failed
+    AuthService --> ACH : Return failure
+    deactivate AuthService
+    ACH --> UI : Return unauthenticated status
+    deactivate ACH
+    UI --> User : Display error message
+    UI --> LA : Authentication failed
+    deactivate UI
+    LA --> App : Return failure
+    deactivate LA
+    App --> UI : Show login again (if attempts < maxAttempts)
+    activate UI
+    deactivate UI
+    deactivate App
+    deactivate App
+    deactivate User
+end
+@enduml

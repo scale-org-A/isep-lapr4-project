@@ -1,0 +1,60 @@
+@startuml
+
+actor "Drone Tech" as dt
+
+participant AddMaintenanceTypeUI as ui <<presentation>>
+participant AddMaintenanceTypeController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database MaintenanceTypeRepository as maintenanceTypeRepo <<repository>>
+participant MaintenanceType as maintenanceType <<domain>>
+
+activate dt
+dt -> ui : enter
+activate ui
+
+    'creation of controller
+    ui -> ctrl **: create
+    activate ctrl
+
+    ctrl -> persistence : repositories()
+    activate persistence
+    persistence -> factory **: create
+    persistence --> ctrl : factory
+    deactivate persistence
+
+    ctrl -> factory : maintenanceTypes()
+    activate factory
+    factory -> maintenanceTypeRepo **: create
+    factory --> ctrl : maintenanceTypeRepo
+    deactivate factory
+
+
+    ui --> dt: asks for maintenance type name and description
+    dt -> ui: enters maintenance type name and description
+
+    ui --> dt: asks if such maintenance requires \nto reset the usage time
+    dt -> ui: enters yes or no
+
+    'create and save maintenance type
+    ui -> ctrl : createMaintenanceType(name, description, usage)
+
+
+    ctrl -> maintenanceType: MaintenanceType(maintenanceTypeName, maintenanceTypeDescription, resetUsageTime)
+    activate maintenanceType
+    maintenanceType --> ctrl: maintenanceType
+    deactivate maintenanceType
+
+    ctrl -> maintenanceTypeRepo: save(maintenanceType)
+    activate maintenanceTypeRepo
+    maintenanceTypeRepo --> ctrl: saved MaintenanceType
+    deactivate maintenanceTypeRepo
+
+    ctrl --> ui : saved MaintenanceType
+    deactivate ctrl
+
+    ui --> dt : show success message
+
+deactivate ui
+deactivate dt
+@enduml

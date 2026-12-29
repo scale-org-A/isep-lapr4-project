@@ -1,0 +1,57 @@
+@startuml
+
+actor "Drone Tech" as dt
+
+participant ":GenerateShowui" as ui <<presentation>>
+participant ":GenerateShowctrl" as ctrl <<application>>
+participant ":GenerateShowserv" as serv <<service>>
+participant ":GrammarContext" as ctx <<infrastructure>>
+participant ":GrammarToolFactory" as factory <<factory>>
+participant ":ShowGenerationService" as genService <<dsl>>
+participant ":ShowGenerationprog" as prog <<logic>>
+
+activate dt
+dt -> ui : enter
+activate ui
+
+ui -> ctrl ** : create
+activate ctrl
+
+ctrl -> ctx : grammarTools()
+activate ctx
+ctx --> ctrl : factory
+deactivate ctx
+
+ctrl -> factory : getShowGenerator()
+activate factory
+factory --> ctrl : showGenerator
+deactivate factory
+
+
+loop for each figure DSL
+    ui --> dt : asks user for the path\n to the DSL
+    dt -> ui : gives file path
+
+    ref over ui,ctrl : logic to validate the DSLs\n is already defined in US340
+end
+
+ui -> ctrl : generateShow(fileList)
+ctrl -> serv : generateShow(fileList)
+activate serv
+serv -> genService : generateShow(fileList)
+activate genService
+genService -> prog : buildFinalOutput()
+activate prog
+prog --> genService : generated file
+deactivate prog
+genService --> serv : generated file
+deactivate genService
+serv --> ctrl : generated file
+deactivate serv
+ctrl --> ui : generated file
+deactivate ctrl
+ui --> dt : show success message\n and the path to the generated file
+
+deactivate ctrl
+deactivate ui
+@enduml

@@ -1,0 +1,90 @@
+@startuml
+
+package Domain {
+    class ShowProposal {
+        +id: String
+        +creationDate: Date
+        +status: ProposalStatus
+        +totalDrones: Integer
+        +description: String
+        +videoFilePath: String
+        +getStatus(): ProposalStatus
+        +updateStatus(ProposalStatus): void
+        +editProposalVideo(String): void
+    }
+    
+    enum ProposalStatus {
+        DRAFT
+        SENT
+        ACCEPTED
+        REJECTED
+    }
+    
+    class CRMCollaborator {
+        +id: String
+        +name: String
+        +email: String
+    }
+}
+
+package Repository {
+    interface ShowProposalRepository {
+        +save(ShowProposal): ShowProposal
+        +findById(String): Optional<ShowProposal>
+        +findByStatus(ProposalStatus): List<ShowProposal>
+    }
+    
+    interface RepositoryFactory {
+        +getShowProposalRepository(): ShowProposalRepository
+    }
+}
+
+package Services {
+    class AuthorizationService {
+        +ensureAuthenticatedUserHasRole(Role): void
+        +getCurrentUser(): User
+    }
+    
+    class PersistenceContext {
+        +repositories(): RepositoryFactory
+    }
+    
+    class VideoUploadService {
+        +verifyVideoFile(File): Boolean
+        +uploadVideoFile(File): String
+        +saveVideo(File): String
+    }
+}
+
+package Controller {
+    class AddVideoToProposalController {
+        -authService: AuthorizationService
+        -persistenceContext: PersistenceContext
+        -videoService: VideoUploadService
+        +getAvailableProposals(): List<ShowProposal>
+        +uploadVideo(String, File, String): void
+    }
+}
+
+package UI {
+    class AddVideoToProposalUI {
+        -controller: AddVideoToProposalController
+        +displayAvailableProposals(List<ShowProposal>): void
+        +displayVideoUploadForm(): void
+        +displaySuccess(): void
+        +displayError(String): void
+    }
+}
+
+' Relationships
+ShowProposal "*" -- "1" CRMCollaborator : managedBy >
+
+AddVideoToProposalUI "1" -- "1" AddVideoToProposalController : uses >
+AddVideoToProposalController "1" -- "1" AuthorizationService : uses >
+AddVideoToProposalController "1" -- "1" PersistenceContext : uses >
+AddVideoToProposalController "1" -- "1" VideoUploadService : uses >
+
+PersistenceContext "1" -- "1" RepositoryFactory : provides >
+RepositoryFactory "1" -- "1" ShowProposalRepository : provides >
+
+@enduml

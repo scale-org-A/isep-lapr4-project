@@ -1,0 +1,27 @@
+@startuml US221-SSD
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Validation of a drone program
+
+autonumber
+
+actor "Drone Tech" as DT
+participant ":System" as SYS
+
+activate DT
+
+DT -> SYS: Requests to generate a show
+activate SYS
+
+SYS --> DT: Requests the DSLs
+deactivate SYS
+DT -> SYS: Inputs DSLs
+
+activate SYS
+
+SYS --> DT: Shows message of show generation success
+deactivate SYS
+
+@enduml

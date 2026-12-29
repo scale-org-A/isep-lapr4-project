@@ -1,0 +1,33 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Edit Show Request
+
+autonumber
+
+actor "CRMCollaborator" as CRMC
+participant ":System" as System
+
+activate CRMC
+
+CRMC -> System : asks to edit a show request
+activate System
+
+System --> CRMC : requests to select a show request by its ID
+deactivate System
+
+CRMC -> System : picks a show request
+activate System
+
+System --> CRMC : requests which data needs to be changed
+deactivate System
+
+CRMC -> System : types requested data
+activate System
+
+System --> CRMC : shows all data and displays operation success
+deactivate System
+
+@enduml

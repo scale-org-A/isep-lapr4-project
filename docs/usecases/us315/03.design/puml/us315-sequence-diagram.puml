@@ -1,0 +1,80 @@
+@startuml
+actor "CRM Collaborator" as User
+participant "AddVideoToProposalUI" as UI <<presentation>>
+participant "AddVideoToProposalController" as Controller <<application>>
+participant "AuthorizationService" as Auth <<service>>
+participant "PersistenceContext" as PContext <<service>>
+participant "RepositoryFactory" as RepoFactory <<interface>>
+participant "VideoUploadService" as VideoService <<service>>
+database "ShowProposalRepository" as ProposalRepo <<repository>>
+
+activate User
+User -> UI : Request to add video to proposal
+activate UI
+
+UI -> Controller : getAvailableProposals()
+activate Controller
+
+ref over Controller : **(/reference_sds/Authorization)** Authorization CRM Collaborator 
+
+Controller -> PContext : repositories()
+activate PContext
+PContext --> Controller : repositoryFactory
+deactivate PContext
+
+Controller -> RepoFactory : getShowProposalRepository()
+activate RepoFactory
+RepoFactory --> Controller : showProposalRepository
+deactivate RepoFactory
+
+Controller -> ProposalRepo : findByStatus(DRAFT)
+activate ProposalRepo
+ProposalRepo --> Controller : Return available proposals
+deactivate ProposalRepo
+
+Controller --> UI : Return available proposals
+deactivate Controller
+
+UI --> User : Display available proposals
+
+User -> UI : Select proposal
+
+UI -> User : Request video file and description
+
+User -> UI : Upload video file and provide description
+
+UI -> Controller : uploadVideo(proposalId, videoFile, description)
+activate Controller
+
+ref over Controller : **(/reference_sds/Authorization)** Authorization CRM Collaborator 
+
+
+Controller -> ProposalRepo : findById(proposalId)
+activate ProposalRepo
+
+ProposalRepo --> Controller : Return proposal
+deactivate ProposalRepo
+
+Controller -> VideoService : uploadVideoFile(videoFile)
+activate VideoService
+
+VideoService --> VideoService : verifyVideoFile(videoFile)
+VideoService --> VideoService : saveVideo(videoFile)
+
+VideoService -> Controller : FilePath
+deactivate VideoService
+
+Controller --> ShowProposal : editProposalVideo(FilePath)
+
+Controller --> ProposalRepo : save(ShowProposal)
+
+
+    Controller --> UI : Video upload successful
+    deactivate Controller
+    
+    UI --> User : Display success message with video preview and secure link
+
+
+deactivate UI
+deactivate User
+@enduml

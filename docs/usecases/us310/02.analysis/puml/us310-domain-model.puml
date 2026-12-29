@@ -1,0 +1,124 @@
+@startuml us310-domain-model
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Domain Model - US310 Create Show Proposal
+
+' Simplified version of the project domain model focused on Show Proposal creation
+
+package SHOWREQUEST <<Aggregate>> {
+  class ShowRequest <<Aggregate Root>> {
+    + registerShowRequest()
+  }
+  class ShowRequestId <<vo>> <<aggregate identifier>>
+  class ShowRequestDate <<vo>>
+  class ShowPlace <<vo>>
+  class ShowDuration <<vo>>
+  class NumberOfDrones <<vo>>
+  class ShowDescription <<vo>>
+
+  ShowRequest *-- ShowRequestId
+  ShowRequest *-- ShowRequestDate
+  ShowRequest *-- ShowPlace
+  ShowRequest *-- ShowDuration
+  ShowRequest *-- NumberOfDrones
+  ShowRequest *-- ShowDescription
+}
+
+package SHOWPROPOSAL <<Aggregate>> {
+  class ShowProposal <<Aggregate Root>> {
+    + createShowProposal()
+    + generateDescription()
+    + addDroneModels()
+  }
+  class ShowProposalId <<vo>> <<aggregate identifier>>
+  class ShowTime <<vo>>
+  class ShowDate <<vo>>
+  class DroneModels <<vo>> {
+    + droneModels: Map<DroneModel, Quantity>
+    + addDroneModel(DroneModel, Quantity)
+    + getTotalQuantity(): Integer
+    + validateInventory(): Boolean
+  }
+
+  enum ProposalStatus <<Enum>> {
+    inConstruction
+    Simulated
+    Assessed
+    Pending
+    Accepted
+    Rejected
+  }
+
+  ShowProposal *-- ShowProposalId
+  ShowProposal *-- ShowTime
+  ShowProposal *-- DroneModels
+  ShowProposal *-- ShowDate
+  ShowProposal --up-> "1" ShowRequest
+  ShowProposal *-- ProposalStatus
+}
+
+package FIGURE <<Aggregate>> {
+  class Figure <<Aggregate Root>> {
+  }
+  class FigureId <<vo>> <<aggregate identifier>>
+  class FigureDescription <<vo>>
+  class FigureVersion <<vo>>
+  class DSLProgram <<vo>>
+
+  enum FigureCatalogueStatus <<Enum>> {
+    Active
+    Decommissioned
+  }
+
+  Figure *-- FigureId
+  Figure *-- FigureDescription
+  Figure *-- FigureVersion
+  Figure --> DSLProgram
+  Figure *-- FigureCatalogueStatus
+  ShowProposal --up-> "1..*" Figure
+}
+
+package DRONEMODEL <<Aggregate>> {
+  class DroneModel <<Aggregate Root>> {
+    + getAmountInInventory(): Integer
+  }
+  class DroneModelId <<vo>> <<aggregate identifier>>
+  class DroneModelName <<vo>>
+  class Quantity <<vo>> {
+    + quantity: Integer
+    + validatePositive(): Boolean
+  }
+
+  DroneModel *-- DroneModelId
+  DroneModel *-- DroneModelName
+  DroneModel *-- Quantity
+}
+
+package PROPOSALTEMPLATE <<Aggregate>> {
+  class ProposalTemplate <<Aggregate Root>> {
+  }
+  class TemplateId <<vo>> <<aggregate identifier>>
+  class TemplateName <<vo>>
+  class TemplateContent <<vo>>
+
+  ProposalTemplate *-- TemplateId
+  ProposalTemplate *-- TemplateName
+  ProposalTemplate *-- TemplateContent
+
+  ShowProposal --down-> "1" ProposalTemplate
+}
+
+class CRMCollaborator {
+}
+note right: this class will not be implemented, is just a\n representation of a system user's role
+
+' DroneModels value object contains multiple DroneModel references
+DroneModels --> "*" DroneModel : contains >
+DroneModels --> "*" Quantity : maps to >
+
+CRMCollaborator --> ShowProposal: generates
+CRMCollaborator --> ShowRequest: submits
+
+@enduml

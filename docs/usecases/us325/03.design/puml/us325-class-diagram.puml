@@ -1,0 +1,105 @@
+@startuml
+
+package "presentation.drone_management.ui" {
+    class ListDroneMaintenanceHistoryUI {
+        - controller: ListDroneMaintenanceHistoryController
+        - fmt: DateTimeFormatter
+        - scanner: Scanner
+        + doShow(): boolean
+        + headline(): String
+    }
+}
+
+package "shodrone.base.dronemaintenance.application" {
+    class ListDroneMaintenanceHistoryController {
+        - listDronesService: shodrone.base.drone.viadto.ListDronesDTOService
+        - maintService: shodrone.base.dronemaintenance.application.viadto.ListDroneMaintenanceHistoryDTOService
+        + listAllDrones(): Iterable<DroneDTO>
+        + listMaintenanceHistory(criteria: MaintenanceHistoryCriteriaDTO): Iterable<DroneMaintenanceRecordDTO>
+    }
+}
+
+package "shodrone.base.dronemaintenance.application.viadto" {
+    class ListDroneMaintenanceHistoryDTOService {
+        - authz: AuthorizationService
+        - droneRepo: DroneRepository
+        + getMaintenanceHistoryDTOs(serial: String, start: LocalDate, end: LocalDate): Iterable<DroneMaintenanceRecordDTO>
+    }
+}
+
+package "shodrone.base.dronemaintenance.dto" {
+    class DroneMaintenanceRecordDTO {
+        + date: LocalDate
+        + description: String
+        + typeName: String
+    }
+    class MaintenanceHistoryCriteriaDTO {
+        + serialNumber: String
+        + startDate: LocalDate
+        + endDate: LocalDate
+    }
+}
+
+package "shodrone.base.drone.viadto" {
+    class ListDronesDTOService {
+        + getAllDroneDTOs(): Iterable<DroneDTO>
+    }
+}
+
+package "shodrone.base.drone.dto" {
+    class DroneDTO {
+        + droneSerialNumber(): String
+        + droneModel(): String
+        + droneStatus(): String
+        + acquisitionDate(): LocalDate
+    }
+}
+
+package "shodrone.base.infrastructure.persistence" {
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+    interface RepositoryFactory {
+        + drones(): DroneRepository
+    }
+}
+
+package "shodrone.base.drone.repositories" {
+    interface DroneRepository {
+        + findDroneBySerialNumber(serial: DroneSerialNumber): Drone
+    }
+}
+
+package Domain {
+    class Drone {
+        + getDroneMaintenanceRecords(): Iterable<DroneMaintenanceRecord>
+    }
+    class DroneMaintenanceRecord {
+        + getDroneMaintenanceDate(): DateWrapper
+        + getDroneMaintenanceDescription(): String
+        + getMaintenanceType(): MaintenanceType
+    }
+    class DroneSerialNumber {
+        + DroneSerialNumber(serial: String)
+    }
+    class MaintenanceType {
+        + getMaintenanceTypeName(): String
+    }
+}
+
+package Framework {
+    class AuthorizationService {
+        + ensureAuthenticatedUserHasAnyOf(Roles...): void
+    }
+}
+
+' Relationships
+ListDroneMaintenanceHistoryUI "1" -- "1" ListDroneMaintenanceHistoryController : uses >
+ListDroneMaintenanceHistoryController "1" -- "1" ListDronesDTOService : uses >
+ListDroneMaintenanceHistoryController "1" -- "1" ListDroneMaintenanceHistoryDTOService : uses >
+ListDroneMaintenanceHistoryDTOService "1" -- "1" AuthorizationService : uses >
+ListDroneMaintenanceHistoryDTOService "1" -- "1" DroneRepository : uses >
+PersistenceContext "1" -- "1" RepositoryFactory : provides >
+RepositoryFactory "1" -- "1" DroneRepository : provides >
+
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+
+actor CRMCollaborator as crm
+
+participant ListShowRequestUI as ui <<presentation>>
+participant ListShowRequestController as ctrl <<application>>
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database ShowRequestRepository as repo <<repository>>
+
+activate crm
+crm --> ui : enter
+activate ui
+ui --> ctrl : listShowRequests(Optional<Customer> customer)
+activate ctrl
+ctrl --> persistence : repositories()
+persistence --> factory
+factory --> ctrl
+ctrl --> factory : getShowRequestRepository()
+factory --> repo : create()
+activate repo
+repo --> ctrl
+ctrl --> repo : findAll() or findByCustomer(customer)
+repo --> ctrl
+deactivate repo
+ctrl --> ui : ShowRequests list
+deactivate ctrl
+ui --> crm : ShowRequests list
+deactivate ui
+@enduml

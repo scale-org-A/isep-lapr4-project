@@ -1,0 +1,54 @@
+@startuml
+
+
+class ConfigureTemplateController {
+    +getAllTemplatePlugins():
++configureTemplate(name, content, plugin)
+}
+
+class RepositoryFactory {
+    + proposalTemplateRepository(): ProposalTemplateRepository
+}
+
+class ConfigureTemplateService{
++configureTemplate(name, content, plugin)
+}
+
+class GrammarToolFactory {
++ getSupportedTemplateTypes()
+
+}
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+
+interface ProposalTemplateRepository {
+     + findByName()
+
+}
+
+
+
+class JpaProposalTemplateRepository {
+     + findByName()
+
+
+}
+
+class InMemoryProposalTemplateRepository {
+     + findByName()
+
+}
+
+
+PersistenceContext "1" --> "*" RepositoryFactory
+RepositoryFactory "1" --> "*" ProposalTemplateRepository
+ConfigureTemplateService "1" --> "1" PersistenceContext
+ProposalTemplateRepository "                1" <|.. "          1" JpaProposalTemplateRepository
+ProposalTemplateRepository "                1" <|.. "          1" InMemoryProposalTemplateRepository
+ConfigureTemplateService "1" --> "1" GrammarToolFactory
+ConfigureTemplateService "1" --> "1" ProposalTemplateRepository
+ConfigureTemplateController "1" --> "1" ConfigureTemplateService
+@enduml

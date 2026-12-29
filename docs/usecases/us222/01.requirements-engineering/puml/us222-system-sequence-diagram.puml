@@ -1,0 +1,27 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - List Customer Representatives Success Scenario
+
+autonumber
+
+actor "CRM Collaborator" as CRM
+participant ":System" as System
+
+activate CRM
+
+CRM -> System : asks to list the representative(s) of a customer
+activate System
+
+System --> CRM : asks for the customer
+deactivate System
+
+CRM -> System : selects customer
+activate System
+
+System --> CRM : shows all active representatives
+deactivate System
+
+@enduml

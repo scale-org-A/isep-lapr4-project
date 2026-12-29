@@ -1,0 +1,260 @@
+@startuml
+
+package UI{
+class AddCustomerRepresentativeUI{
+    - AddCustomerRepresentativeController ctrl
+    + displayListOfCustomers()
+    + doAddCustomerRepresentative()
+}
+}
+
+
+package Controller{
+class AddCustomerRepresentativeController {
+    + addCustomerRepresentative(repName, repPhoneNumber, repEmail, repPassword, repPosition, customerID)
+    + listCustomers()
+}
+}
+package Service{
+class AddCustomerRepresentativeService{
+    + registerCustomerRepresentative(repName, repPhoneNumber, repEmail, repPassword, repPosition): ID
+    + addCustomerRepresentativeToList(customerID, repID)
+}
+
+
+}
+package Repository{
+class RepositoryFactory {
+    + customerRepresentativeRepository(): CustomerRepresentativeRepository
+    + customerRepository(): CustomerRepository
+    + userRepository(): UserRepository
+}
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+
+
+interface CustomerRepresentativeRepository {
+    + saveCustomerRepresentative(customerRepresentative)
+}
+
+interface CustomerRepository {
+    + findById(customerID): Customer
+    + findAllCustomers(): Iterable<Customer>
+    + addCustomerRepresentativeToList(repID, customerID)
+
+}
+
+class JpaCustomerRepresentativeRepository {
+    + saveCustomerRepresentative(customerRepresentative)}
+
+class InMemoryCustomerRepresentativeRepository {
+    + saveCustomerRepresentative(customerRepresentative)}
+
+class JpaCustomerRepository {
+    + findById(customerID): Customer
+    + findAllCustomers(): Iterable<Customer>
+    + addCustomerRepresentativeToList(repID, customerID)
+}
+
+class InMemoryCustomerRepository {
+    + findById(customerID): Customer
+    + findAllCustomers(): Iterable<Customer>
+    + addCustomerRepresentativeToList(repID, customerID)
+}
+
+
+}
+package Domain{
+
+
+class Customer {
+    + Customer(name: CustomerName, VAT: CustomerVAT, address: CustomerAddress, customerType: CustomerType)
+    - customerID: ID
+    - representatives: List<CustomerRepresentative>
+}
+
+class CustomerRepresentative {
+    + CustomerRepresentative(name: RepresentativeName, password: RepresentativePassword, position: RepresentativePosition, status: RepresentativeStatus, email: RepresentativeEmail, phoneNumber: RepresentativePhoneNumber)
+    - repID: ID
+}
+
+class CustomerDTO{
+    - customerID: ID
+    - representativesList: List<CustomerRepresentativeDTO>
+}
+
+class CustomerDTOMapper{
+    + create(CustomerDTO, customer: Customer)
+}
+
+class CustomerName <<vo>> {
+
+}
+
+class CustomerVAT <<vo>> {
+
+}
+
+class CustomerAddress <<vo>> {
+
+}
+
+class CustomerType <<vo>> {
+
+}
+
+class RepresentativeName <<vo>> {
+
+}
+
+class RepresentativePassword <<vo>> {
+
+}
+
+class RepresentativePosition <<vo>> {
+
+}
+
+class RepresentativeStatus <<vo>> {
+
+}
+
+class RepresentativeEmail <<vo>> {
+
+}
+
+class RepresentativePhoneNumber <<vo>> {
+
+}
+
+enum RepresentativeStatus {
+    Active
+    Disabled
+}
+
+enum CustomerType{
+    Deleted
+    Infringement
+    Created
+    Regular
+    VIP
+}
+}
+
+package "System User Registration (Defined in US211)" as US211 {
+
+package Domain{
+class SystemUserBuilder{
+        -SystemUserBuilder(PasswordPolicy, PasswordEncoder)
+        -with(String,String,String,String)
+        -createdOn(Calendar)
+        -withRoles(Set<Role>)
+        -build()
+}
+class SystemUser{
+                 +version Long
+                 +username Username
+                 +password Password
+                 +name Name
+                 +email EmailAddress
+                 +createdOn Calendar
+                 +active Boolean
+                 +deactivateOn Calendar
+                 +resetToken String
+                 +roles RoleSet
+                 -hasAny(List<Role>)
+                 -hasAll(List<Role>)
+                 -passwordMatches(String,PasswordEncoder)
+}
+
+        interface PasswordEncoder{
+            -encode()
+            -matches()
+            -upgradeEncoding()
+        }
+
+        interface PasswordPolicy{
+            -isSatisfiedBy()
+        }
+
+        class NonCustomerPasswordPolicy{
+            -isSatisfiedBy()
+        }
+
+        class NonCustomerPasswordEncoder{
+            -encode()
+            -matches()
+            -upgradeEncoding()
+        }
+}
+
+package Repository{
+interface UserRepository{
+    + findByActive(boolean)
+    + save(user)
+}
+
+class JpaUserRepository{
+    + findByActive()
+    + save(user)
+}
+
+class InMemoryUserRepository{
+    + findByActive()
+    + save(user)
+}
+}
+}
+
+
+
+CustomerRepresentativeRepository <|.. JpaCustomerRepresentativeRepository: implements
+CustomerRepresentativeRepository <|.. InMemoryCustomerRepresentativeRepository: implements
+
+CustomerRepository <|.. JpaCustomerRepository: implements
+CustomerRepository <|.. InMemoryCustomerRepository: implements
+
+AddCustomerRepresentativeService --> PersistenceContext
+PersistenceContext --> RepositoryFactory
+
+RepositoryFactory --> CustomerRepresentativeRepository
+RepositoryFactory --> CustomerRepository
+AddCustomerRepresentativeService --> Customer
+AddCustomerRepresentativeService --> CustomerRepresentative
+AddCustomerRepresentativeService --> CustomerRepository
+AddCustomerRepresentativeService --> CustomerRepresentativeRepository
+AddCustomerRepresentativeController --> AddCustomerRepresentativeService
+
+AddCustomerRepresentativeService --> CustomerDTOMapper
+CustomerDTOMapper --> CustomerDTO
+
+
+'value objects and entities
+Customer *-- CustomerName: has
+Customer *-- CustomerVAT: has
+Customer *-- CustomerAddress: has
+Customer *-- CustomerType: has
+Customer "1" --> "*" CustomerRepresentative: has
+CustomerRepresentative *-- RepresentativeName: has
+CustomerRepresentative *-- RepresentativePassword: has
+CustomerRepresentative *-- RepresentativePosition: has
+CustomerRepresentative *-- RepresentativeStatus: has
+CustomerRepresentative *-- RepresentativeEmail: has
+CustomerRepresentative *-- RepresentativePhoneNumber: has
+
+
+UserRepository <|.. JpaUserRepository: implements
+UserRepository <|.. InMemoryUserRepository: implements
+RepositoryFactory --> UserRepository
+AddCustomerRepresentativeService --> UserRepository
+AddCustomerRepresentativeService --> SystemUser
+NonCustomerPasswordEncoder "1" -up-> PasswordEncoder : implements
+NonCustomerPasswordPolicy "1" -up-> PasswordPolicy : implements
+AddCustomerRepresentativeUI --> AddCustomerRepresentativeController
+AddCustomerRepresentativeService "1" -up-> "1" PasswordEncoder : has
+AddCustomerRepresentativeService "1" -up-> "1" PasswordPolicy : has
+
+@enduml

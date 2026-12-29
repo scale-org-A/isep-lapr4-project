@@ -1,0 +1,36 @@
+@startuml US221-SSD
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Add a Customer Representative
+
+autonumber
+
+actor "CRM Collaborator" as CRM
+participant ":System" as SYS
+
+activate CRM
+
+CRM -> SYS: Requests to add a new customer representative
+activate SYS
+
+SYS --> CRM: Requests to select a customer
+
+deactivate SYS
+
+
+CRM -> SYS: Selects customer
+activate SYS
+
+
+SYS --> CRM: Requests representative data (name, email, position, phone)
+deactivate SYS
+CRM -> SYS: Inputs representative data
+
+activate SYS
+
+SYS --> CRM: Shows updated list of customer representatives
+deactivate SYS
+
+@enduml

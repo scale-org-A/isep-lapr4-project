@@ -1,0 +1,23 @@
+@startuml
+actor "Show Designer" as User 
+participant ":System" as UI
+
+
+activate User
+User -> UI : Ask to add a new figure category
+activate UI
+
+UI -> User : Request name and description
+deactivate UI
+User -> UI : Provide name and description
+activate UI
+
+alt Successful addition
+    UI --> User : Display success message
+else Category already exists or Another Reason for Inssuccessful addition 
+    UI --> User : Display error message
+    deactivate UI
+end
+
+deactivate User
+@enduml

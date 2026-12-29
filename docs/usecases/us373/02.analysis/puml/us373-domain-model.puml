@@ -1,0 +1,100 @@
+@startuml us373-domain-model
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Domain Model - US373 Get Show Info
+
+' Simplified version of the project domain model focused on viewing show information
+
+package CUSTOMER <<Aggregate>> {
+  class Customer <<Aggregate Root>> {
+  }
+  class CustomerId <<vo>> <<aggregate identifier>>
+  class Name <<vo>>
+  class VAT <<vo>>
+
+  enum CustomerType <<Enum>> {
+    Regular
+    VIP
+  }
+
+  Customer *-- CustomerId
+  Customer *-- Name
+  Customer *-- VAT
+  Customer *-- CustomerType
+}
+
+package REPRESENTATIVE <<Aggregate>> {
+  class Representative <<Aggregate Root>> {
+  }
+  class RepresentativeId <<vo>> <<aggregate identifier>>
+  class Email <<vo>>
+  class Name <<vo>>
+  class Position <<vo>>
+
+  enum RepresentativeStatus <<Enum>> {
+    Active
+    Disabled
+  }
+
+  Representative *-- RepresentativeId
+  Representative *-- Email
+  Representative *-- Name
+  Representative *-- Position
+  Representative *-- RepresentativeStatus
+  Customer --up-> "1..*" Representative
+}
+
+package SHOWPROPOSAL <<Aggregate>> {
+  class ShowProposal <<Aggregate Root>> {
+    + schedule()
+  }
+  class ShowProposalId <<vo>> <<aggregate identifier>>
+  class ShowTime <<vo>>
+  class ProposalVideo <<vo>>
+  class ShowDate <<vo>>
+
+  enum ProposalStatus <<Enum>> {
+    Accepted
+  }
+
+  ShowProposal *-- ShowProposalId
+  ShowProposal *-- ShowTime
+  ShowProposal *-- ProposalVideo
+  ShowProposal *-- ShowDate
+  ShowProposal *-- ProposalStatus
+}
+
+package FIGURE <<Aggregate>> {
+  class Figure <<Aggregate Root>> {
+  }
+  class FigureId <<vo>> <<aggregate identifier>>
+  class FigureDescription <<vo>>
+
+  Figure *-- FigureId
+  Figure *-- FigureDescription
+  ShowProposal --up-> "1..*" Figure
+}
+
+package DRONEMODEL <<Aggregate>> {
+  class DroneModel <<Aggregate Root>> {
+  }
+  class DroneModelId <<vo>> <<aggregate identifier>>
+  class DroneModelName <<vo>>
+
+  DroneModel *-- DroneModelId
+  DroneModel *-- DroneModelName
+}
+
+class Show {
+  - id
+  - status
+}
+
+ShowProposal "1" -- "1" Show : schedules >
+Customer "1" -- "*" Show : views >
+Representative --> Show : accesses >
+Show --> "*" DroneModel : uses >
+
+@enduml

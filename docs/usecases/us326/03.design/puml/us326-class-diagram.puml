@@ -1,0 +1,174 @@
+@startuml
+
+' === Domain Layer ===
+package Domain {
+    class Drone {
+        +serialNumber: DroneSerialNumber
+        +usageTime: Duration
+        +maintenanceRecords: List<DroneMaintenanceRecord>
+        +addMaintenanceRecord(record: DroneMaintenanceRecord): void
+        +resetUsageTimeCounter(): void
+    }
+
+    class DroneSerialNumber {
+        +DroneSerialNumber(serial: String)
+    }
+
+    class DroneMaintenanceRecord {
+        +date: DroneMaintenanceDate
+        +description: DroneMaintenanceDescription
+        +type: MaintenanceType
+    }
+
+    class DroneMaintenanceDate {
+        +DroneMaintenanceDate(date: LocalDate)
+        +getDate(): LocalDate
+    }
+
+    class DroneMaintenanceDescription {
+        +DroneMaintenanceDescription(text: String)
+        +getText(): String
+    }
+
+    class MaintenanceType {
+        +name: String
+        +description: String
+        +resetUsageTime: Boolean
+        +getResetUsageTime(): Boolean
+    }
+}
+
+' === Repository Layer ===
+package Repository {
+    interface DroneRepository {
+        +findBySerialNumber(DroneSerialNumber): Drone
+        +save(Drone): Drone
+    }
+    interface MaintenanceTypeRepository {
+        +findByName(String): MaintenanceType
+    }
+    interface RepositoryFactory {
+        +drones(): DroneRepository
+        +maintenanceTypes(): MaintenanceTypeRepository
+    }
+}
+
+' === Infrastructure / Services Layer ===
+package Services {
+    class AuthorizationService {
+        +ensureAuthenticatedUserHasAnyOf(Roles...): void
+        +getCurrentUser(): User
+    }
+
+    class PersistenceContext {
+        +repositories(): RepositoryFactory
+        +newTransactionalContext(): TransactionalContext
+    }
+
+    class AddDroneMaintenanceRecordService {
+        -authz: AuthorizationService
+        -txCtx: TransactionalContext
+        -droneRepo: DroneRepository
+        -mtRepo: MaintenanceTypeRepository
+        +addMaintenance(serial: String, typeName: String, date: LocalDate, desc: String): void
+    }
+
+    class ListDroneMaintenanceHistoryDTOService {
+        -authz: AuthorizationService
+        -droneRepo: DroneRepository
+        +getMaintenanceHistoryDTOs(serial: String, start: LocalDate, end: LocalDate): List<DroneMaintenanceRecordDTO>
+    }
+}
+
+' === Application / Controller Layer ===
+package Controller {
+    class AddDroneMaintenanceRecordController {
+        -service: AddDroneMaintenanceRecordService
+        +addMaintenance(String, String, LocalDate, String): void
+    }
+
+    class ListDroneMaintenanceHistoryController {
+        -listDronesService: ListDronesDTOService
+        -maintService: ListDroneMaintenanceHistoryDTOService
+        +listAllDrones(): Iterable<DroneDTO>
+        +listMaintenanceHistory(criteria: MaintenanceHistoryCriteriaDTO): Iterable<DroneMaintenanceRecordDTO>
+    }
+}
+
+' === Presentation / UI Layer ===
+package UI {
+    class AddDroneMaintenanceRecordUI {
+        -droneListCtrl: ListDroneMaintenanceHistoryController
+        -mtListCtrl: ListMaintenanceTypeController
+        -controller: AddDroneMaintenanceRecordController
+        +doShow(): boolean
+        +headline(): String
+    }
+}
+
+' === DTO & Supporting ===
+package DTO {
+    class DroneDTO {
+        +droneSerialNumber(): String
+        +droneModel(): String
+        +droneStatus(): String
+        +acquisitionDate(): LocalDate
+    }
+
+    class MaintenanceTypeDTO {
+        +maintenanceTypeName(): String
+        +maintenanceTypeDescription(): String
+        +resetUsageTime(): Boolean
+    }
+
+    class DroneMaintenanceRecordDTO {
+        +date: LocalDate
+        +description: String
+        +typeName: String
+    }
+
+    class MaintenanceHistoryCriteriaDTO {
+        +serialNumber: String
+        +startDate: LocalDate
+        +endDate: LocalDate
+    }
+}
+
+package "shodrone.base.drone.viadto" {
+    class ListDronesDTOService {
+        +getAllDroneDTOs(): Iterable<DroneDTO>
+    }
+}
+
+package Framework {
+    enum Roles {
+        DRONE_TECH
+        POWER_USER
+        ...
+    }
+    interface TransactionalContext {
+        +beginTransaction(): void
+        +commit(): void
+        +rollback(): void
+    }
+}
+
+' === Relationships ===
+AddDroneMaintenanceRecordUI       --> AddDroneMaintenanceRecordController : uses
+AddDroneMaintenanceRecordController --> AddDroneMaintenanceRecordService    : uses
+ListDroneMaintenanceHistoryController --> ListDroneMaintenanceHistoryDTOService : uses
+ListDroneMaintenanceHistoryController --> ListDronesDTOService               : uses
+ListDroneMaintenanceHistoryDTOService --> AuthorizationService               : uses
+AddDroneMaintenanceRecordService    --> AuthorizationService               : uses
+AddDroneMaintenanceRecordService    --> PersistenceContext                 : uses
+AddDroneMaintenanceRecordService    --> DroneRepository                    : uses
+AddDroneMaintenanceRecordService    --> MaintenanceTypeRepository          : uses
+
+PersistenceContext --> RepositoryFactory : provides
+RepositoryFactory --> DroneRepository    : provides
+RepositoryFactory --> MaintenanceTypeRepository : provides
+
+Drone --> DroneMaintenanceRecord       : contains *
+MaintenanceType --> DroneMaintenanceRecord : used by *
+
+@enduml

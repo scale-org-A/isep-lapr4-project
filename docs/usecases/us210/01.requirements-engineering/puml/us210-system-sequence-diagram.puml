@@ -1,0 +1,38 @@
+@startuml US210-SSD
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Authentication and Authorization
+
+autonumber
+
+actor "User"
+participant ":System" as SYS
+
+activate User
+
+User -> SYS: Requests to login
+activate SYS
+
+SYS --> User: Requests email
+
+deactivate SYS
+
+User -> SYS: Inputs email
+activate SYS
+
+
+SYS --> User: Requests password
+deactivate SYS
+User -> SYS: Inputs password
+
+activate SYS
+SYS --> SYS: Validates credentials
+
+SYS --> SYS: Checks user status
+
+SYS --> User: Shows user menu corresponding to user's role
+deactivate SYS
+
+@enduml

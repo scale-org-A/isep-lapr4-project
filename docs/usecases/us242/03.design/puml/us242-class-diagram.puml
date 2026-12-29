@@ -1,0 +1,103 @@
+@startuml
+
+package UI{
+class RemoveDroneFromInventoryUI{
+    - RemoveDroneFromInventoryController ctrl
+    + doShow()
+    + headline()
+    - displayListDrones()
+}
+}
+
+package Controller{
+class RemoveDroneFromInventoryController {
+    - DroneRepository droneRepository
+    - DroneDTOMapper droneMapper
+    + listActiveDrones(): List<DroneDTO>
+    + removeDroneFromInventory(droneSerialNumber, disableReason, disableDate)
+}
+}
+
+package Repository{
+class RepositoryFactory {
+    + droneRepository(): DroneRepository
+}
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+interface DroneRepository {
+    + findAllActiveDrones(): List<DroneDTO>
+    + findDronebySerialNumber(droneSerialNumber): Drone
+    + saveRemovedDrone(drone)
+}
+
+class JpaDroneRepository {
+    + findAllActiveDrones(): List<DroneDTO>
+    + findDronebySerialNumber(droneSerialNumber): Drone
+    + saveRemovedDrone(drone)
+}
+
+class InMemoryDroneRepository {
+    + findAllActiveDrones(): List<DroneDTO>
+    + findDronebySerialNumber(droneSerialNumber): Drone
+    + saveRemovedDrone(drone)
+}
+}
+
+package Domain{
+class Drone{
+    + Drone(droneSerialNumber, droneModelId, acquisitionDate, disableDate, disableReason, droneStatus)
+    + removeDroneFromInventory(disableReason, disableDate)
+}
+
+class DroneDTO {
+    - droneSerialNumber: DroneSerialNumber
+    - acquisitionDate: AcquisitionDate
+    - disableDate: DisableDate
+    - disableReason: DisableReason
+    - droneStatus: DroneStatus
+    - droneModelId: DroneModelId
+    + DroneDTO(droneSerialNumber, droneModelId, acquisitionDate, disableDate, disableReason, droneStatus)
+}
+
+class DroneDTOMapper {
+    + create(dto: DroneDTO, drone: Drone)
+    + toDTOlist(dronesList): List<DroneDTO>
+}
+
+
+  class DroneSerialNumber <<vo>> <<aggregate identifier>>
+  class AcquisitionDate <<vo>>
+  class DisableDate <<vo>>
+  class DisableReason <<vo>>
+
+  enum DroneStatus <<Enum>> {
+    Available
+    Unavailable
+    UnderMaintenance
+  }
+
+  class DroneModelId <<vo>>
+}
+
+
+RemoveDroneFromInventoryUI --left> RemoveDroneFromInventoryController
+RemoveDroneFromInventoryController "1" --> "1" DroneRepository
+PersistenceContext "1" --> "*" RepositoryFactory
+RepositoryFactory "1" --> "*" DroneRepository
+RemoveDroneFromInventoryController "1" --down> "1" PersistenceContext
+DroneRepository "                1" <|.. "          1" JpaDroneRepository: implements
+DroneRepository "                1" <|.. "          1" InMemoryDroneRepository: implements
+RemoveDroneFromInventoryController "1" --up> "1" DroneDTOMapper
+Drone "1" --> "1" DroneDTO
+DroneDTOMapper "1" --> "1" DroneDTO
+
+Drone *-- DroneSerialNumber
+  Drone *-- AcquisitionDate
+  Drone *-- DisableDate
+  Drone *-- DroneStatus
+  Drone *-- DisableReason
+  Drone *-- DroneModelId
+@enduml

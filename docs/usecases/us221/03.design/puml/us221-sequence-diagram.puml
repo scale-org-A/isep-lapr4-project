@@ -1,0 +1,164 @@
+@startuml
+
+actor CRMCollaborator as crm
+
+participant AddCustomerRepresentativeUI as ui <<presentation>>
+participant AddCustomerRepresentativeController as ctrl <<application>>
+participant AddCustomerRepresentativeService as service <<service>>
+participant SystemUserBuilder as builder <<builder>>
+participant PasswordPolicy as Policy
+participant PasswordEncoder as Encoder
+participant PersistenceContext as persistence <<persistence>>
+participant RepositoryFactory as factory <<factory>>
+database CustomerRepresentativeRepository as repRepo <<repository>>
+database CustomerRepository as customerRepo <<repository>>
+database UserRepository as userrepo <<repository>>
+participant CustomerDTO as customerdto
+participant CustomerDTOMapper as customermapper
+participant CustomerRepresentative as rep <<domain>>
+participant Customer as customer <<domain>>
+participant SystemUser as SUser
+
+
+activate crm
+crm --> ui : enter
+activate ui
+    'creation of elements
+    ui --> ctrl **: create
+    activate ctrl
+    ctrl --> service**: create
+
+    activate service
+    service --> persistence : repositories()
+    activate persistence
+
+    persistence --> factory **: create
+    persistence --> service : factory
+    deactivate persistence
+
+    service --> factory : customerRepository()
+    activate factory
+    factory --> customerRepo **: create
+    factory --> service : customerRepo
+    deactivate factory
+
+    service --> factory : customerRepresentativeRepository()
+    activate factory
+    factory --> repRepo** : create
+    factory --> service : repRepo
+    deactivate factory
+
+    'initial interaction between ui and crm
+    'get the list to select
+        ui --> ctrl: listCustomers()
+        ctrl --> service: listCustomers()
+        service --> customerRepo : findAllCustomers()
+        activate customerRepo
+        customerRepo --> service : customersList
+        deactivate customerRepo
+
+        'do the conversion to dto
+        service --> customermapper : toDTOlist(customersList)
+            deactivate service
+            activate customermapper
+                loop for each customer in customersList
+                    customermapper --> customerdto : CustomerDTO = toDTO(customersList)
+                        activate customerdto
+                        deactivate customerdto
+                end loop
+                customermapper --> service : customerDTOList
+                activate service
+            deactivate customermapper
+            service --> ctrl : customerDTOList
+                ctrl --> ui : customerDTOList
+                deactivate ctrl
+
+
+    'second interaction between ui and crm
+    ui --> crm: shows list and asks to select the customer
+    crm --> ui: selects customer
+    ui --> crm : asks for the data of the representative
+    crm --> ui : provides data (name, position, email, password, phone number)
+    ui --> ctrl : addCustomerRepresentative(repName, repPhoneNumber, repEmail, repPassword, repPosition, customerId)
+    activate ctrl
+    ctrl --> service: addCustomerRepresentative(repName, repPhoneNumber, repEmail, repPassword, repPosition, customerId)
+
+
+
+    'interaction between service and repos
+
+    '1st: register the representative
+    service --> builder**: create
+    service --> builder: registerCustomerRepresentative(repName, repPhoneNumber, repEmail, repPassword, repPosition)
+    activate builder
+    builder -->rep: registerCustomerRepresentative(repName, repPhoneNumber, repEmail, repPassword, repPosition)
+    activate rep
+    rep --> builder: registered customer representative
+    deactivate rep
+    builder --> service: registered customer representative
+    deactivate builder
+    activate repRepo
+    service --> repRepo: saveCustomerRepresentative(customerRepresentative)
+    deactivate repRepo
+
+    '2nd: add to customer's list
+    service --> customerRepo: findCustomerbyId()
+    activate customerRepo
+    customerRepo --> service: customerId
+    deactivate customerRepo
+    '^^ needed to find the id to then change, since the user will be picking a dto and not a "real" customer
+    service --> customer: addCustomerRepresentativeToList(repId, customerId)
+    activate customer
+    customer --> service: added customer representative
+    deactivate customer
+    service --> customerRepo: saveCustomer(customerId)
+    activate customerRepo
+
+    '3rd: register the representative as a system user
+    group System User Registration (from US211)
+    note right of service
+    The following steps/logic are defined in US211.
+    Included here for completeness only.
+    end note
+    service -> builder: new SystemUserbuilder(policy, encoder)
+    activate builder
+
+    service -> builder: with(repId, repPassword, repName, repEmail)
+
+    service -> builder: withRoles(CustomerRepresentative)
+
+    service -> builder: createdOn(Calendar.getInstance())
+
+    builder -> Policy: Validate password
+    activate Policy
+
+    Policy --> builder: Password validated
+    deactivate Policy
+
+    builder -> Encoder: Encode password
+    activate Encoder
+    Encoder --> builder: Password encoded
+        deactivate Encoder
+
+    builder -> SUser: Create new SystemUser
+    activate SUser
+    SUser --> builder: User created
+    deactivate SUser
+
+    builder --> service: Return built SystemUser
+    deactivate builder
+
+    service -> userrepo: save(systemUser)
+    activate userrepo
+    userrepo --> service: User saved successfully
+    deactivate userrepo
+    end group
+    'final steps
+    service --> ctrl: added representative
+    deactivate service
+    ctrl --> ui : added representative
+    deactivate ctrl
+    ui --> crm : show message of success
+
+deactivate ui
+@enduml

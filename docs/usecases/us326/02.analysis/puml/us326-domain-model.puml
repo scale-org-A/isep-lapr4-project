@@ -1,0 +1,37 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+package DRONE_MAINTENANCE <<Aggregate>> {
+  class Drone <<Aggregate Root>> {
+    + addMaintenanceRecord(record: DroneMaintenanceRecord)
+    + resetUsageTimeCounter()
+  }
+  class DroneSerialNumber <<vo>> <<aggregate identifier>>
+  class DroneMaintenanceRecord <<Entity>> {
+    + DroneMaintenanceRecord(
+        date: DroneMaintenanceDate,
+        description: DroneMaintenanceDescription,
+        type: MaintenanceType
+      )
+    + getDate(): DroneMaintenanceDate
+    + getDescription(): DroneMaintenanceDescription
+    + getType(): MaintenanceType
+  }
+  class DroneMaintenanceDate <<vo>>
+  class DroneMaintenanceDescription <<vo>>
+  class MaintenanceType <<vo>> {
+    + getName(): String
+    + getResetUsageTime(): Boolean
+  }
+
+  Drone *-- DroneSerialNumber
+  Drone "1" -- "*" DroneMaintenanceRecord
+  DroneMaintenanceRecord *-- DroneMaintenanceDate
+  DroneMaintenanceRecord *-- DroneMaintenanceDescription
+  DroneMaintenanceRecord -- MaintenanceType
+}
+
+@enduml

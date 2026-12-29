@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <!-- Drone Body (center circle) -->
+  <circle cx="40" cy="40" r="8" fill="#00d4aa" stroke="#00d4aa" stroke-width="2"/>
+  
+  <!-- Drone Arms -->
+  <line x1="20" y1="28" x2="32" y2="34" stroke="#00d4aa" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="60" y1="28" x2="48" y2="34" stroke="#00d4aa" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="20" y1="52" x2="32" y2="46" stroke="#00d4aa" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="60" y1="52" x2="48" y2="46" stroke="#00d4aa" stroke-width="2.5" stroke-linecap="round"/>
+  
+  <!-- Propellers -->
+  <circle cx="18" cy="25" r="3" fill="none" stroke="#00d4aa" stroke-width="1.5"/>
+  <circle cx="62" cy="25" r="3" fill="none" stroke="#00d4aa" stroke-width="1.5"/>
+  <circle cx="18" cy="55" r="3" fill="none" stroke="#00d4aa" stroke-width="1.5"/>
+  <circle cx="62" cy="55" r="3" fill="none" stroke="#00d4aa" stroke-width="1.5"/>
+  
+  <!-- Propeller blades -->
+  <line x1="15.5" y1="22.5" x2="20.5" y2="27.5" stroke="#00d4aa" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="20.5" y1="22.5" x2="15.5" y2="27.5" stroke="#00d4aa" stroke-width="1.5" stroke-linecap="round"/>
+  
+  <line x1="59.5" y1="22.5" x2="64.5" y2="27.5" stroke="#00d4aa" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="64.5" y1="22.5" x2="59.5" y2="27.5" stroke="#00d4aa" stroke-width="1.5" stroke-linecap="round"/>
+  
+  <line x1="15.5" y1="52.5" x2="20.5" y2="57.5" stroke="#00d4aa" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="20.5" y1="52.5" x2="15.5" y2="57.5" stroke="#00d4aa" stroke-width="1.5" stroke-linecap="round"/>
+  
+  <line x1="59.5" y1="52.5" x2="64.5" y2="57.5" stroke="#00d4aa" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="64.5" y1="52.5" x2="59.5" y2="57.5" stroke="#00d4aa" stroke-width="1.5" stroke-linecap="round"/>
+</svg> 

@@ -1,0 +1,48 @@
+@startuml
+actor "Drone Tech" as User
+participant AddDroneMaintenanceRecordUI as UI <<presentation>>
+
+activate User
+User -> UI : launch "Add Maintenance Record"
+activate UI
+
+ref over UI : **(/reference_sds/drones)** List Available (Active) Drones
+
+alt no drones available
+    UI --> User : "No drones available in the database."
+    deactivate UI
+    
+else drones available
+    UI --> User : show list and "0) Cancel"
+    User -> UI : Select drone number
+    activate UI
+    UI -> UI : extract serialNumber
+end
+
+ref over UI : List Maintenance Types
+
+alt no maintenance types available
+    UI --> User : "No maintenance types available."
+    deactivate UI
+else types available
+    UI --> User : show list and "0) Cancel"
+    User -> UI : Select maintenance type number
+    activate UI
+    UI -> UI : extract maintenanceTypeName
+end
+
+UI --> User : Ask for Maintenance date and description
+deactivate UI
+User --> UI  : Give Maintenance date and description
+activate UI
+
+ref over UI : Add Maintenance Record
+alt success
+    UI --> User : "Maintenance record added successfully!"
+    deactivate UI
+else error
+    UI --> User : exception message
+end
+
+deactivate User
+@enduml

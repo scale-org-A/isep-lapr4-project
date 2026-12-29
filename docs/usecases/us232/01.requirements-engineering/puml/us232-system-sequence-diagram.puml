@@ -1,0 +1,31 @@
+@startuml US212-SSD
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - List Public Figures in Catalogue
+
+autonumber
+
+actor "CRM Collaborator" as CRM
+participant ":System" as SYS
+
+activate CRM
+
+CRM -> SYS: asks to see the list of figures of a category and/or keyword
+activate SYS
+
+SYS --> CRM: asks the category and/or keyword
+deactivate SYS
+
+CRM -> SYS: chooses category and/or keyword
+activate SYS
+
+SYS --> CRM: displays all the figures with that category and/or keyword
+deactivate SYS
+
+
+deactivate SYS
+
+deactivate CRM
+@enduml

@@ -1,0 +1,201 @@
+@startuml
+
+package Domain{
+    class SystemUser{
+                 +version Long
+                 +username Username
+                 +password Password
+                 +name Name
+                 +email EmailAddress
+                 +createdOn Calendar
+                 +active Boolean
+                 +deactivateOn Calendar
+                 +resetToken String
+                 +roles RoleSet
+                 -hasAny(List<Role>)
+                 -hasAll(List<Role>)
+                 -passwordMatches(String,PasswordEncoder)
+    }
+
+    class RoleSet{
+
+    }
+
+    class UserSession{
+        UserSession(SystemUser)
+        +authenticatedUser()
+    }
+
+    interface PasswordEncoder{
+        -encode()
+        -matches()
+        -upgradeEncoding()
+    }
+
+    interface PasswordPolicy{
+        -isSatisfiedBy()
+    }
+
+    class NonCustomerPasswordPolicy{
+        -isSatisfiedBy()
+    }
+
+    class NonCustomerPasswordEncoder{
+        -encode()
+        -matches()
+        -upgradeEncoding()
+    }
+}
+
+package Repository{
+     interface DomainRepository{
+            -ofIdentity(Username)
+     }
+     interface UserRepository{
+            -findByActive(boolean)
+            -retrieveUser(String)
+     }
+
+     class JpaBaseRepository{
+            -ofIdentity(Username)
+     }
+
+     class JpaUserRepository{
+            -findByActive(boolean)
+     }
+}
+
+package Services{
+    interface Authenticator{
+            -authenticate()
+    }
+
+    class AuthenticationService{
+            +repo UserRepository
+            +authz AuthorizationService
+            +policy PasswordPolicy
+            +encoder PasswordEncoder
+            -AuthenticationService(UserRepository, AuthorizationService, PasswordPolicy, PasswordEncoder)
+            -authenticate(String, String)
+            -retrieveUser(String)
+            -noActionRightsToValidate(List<Role>)
+    }
+
+    class AuthzRegistry{
+        +authenticationService AuthenticationService
+        +authorizationSvc AuthorizationService
+        -configure(UserRepository, PasswordPolicy, PasswordEncoder)
+        -authenticationService()
+    }
+
+    class AuthorizationService{
+        +UserSession
+        -createSessionForUser(SystemUser)
+        -session()
+        -isAuthenticatedUserAuthorizedTo(List<Role>)
+    }
+}
+
+package Controller{
+    class LoginAction{
+        -execute()
+    }
+
+    interface Action{
+
+    }
+
+    class AuthenticationCredentialHandler{
+        +authenticationService Authenticator
+        -authenticated(String,String)
+    }
+
+    interface CredentialHandler{
+        -authenticated(String,String)
+    }
+}
+
+package UI{
+    class LoginUI{
+        +credentialHandler CredentialHandler
+        +maxAttempts int
+        +DEFAULT_MAX_ATTEMPTS int
+        -LoginUI(AuthenticationCredentialHandler)
+        -show()
+    }
+
+    interface AbstractUI{
+        -show()
+    }
+
+    class MainMenu{
+        -show()
+        -doShow()
+        -buildMainMenu()
+        -addSubMenu(Menu)
+        -mainLoop()
+        -buildRoleXMenu()
+        -buildRoleYMenu()
+    }
+
+    class Menu{
+        -addItem()
+    }
+
+    class MenuRenderer{
+        +DEFAULT MenuItemRenderer
+        +HorizontalMenuRenderer(Menu, MenuItemRenderer)
+        -show()
+    }
+
+    class MenuItemRenderer{
+        +DEFAULT MenuItemRenderer
+    }
+}
+
+class RunApp{
+        -main()
+        -doMain()
+        -enter()
+}
+
+class BaseApplication{
+    -run(String[] args)
+}
+
+RunApp "1" -up-> "1" BaseApplication : extends
+RunApp "1" -up-> "1" MainMenu : creates
+RunApp "1" -up-> "1" LoginAction : have
+
+LoginAction "1" -up-> "1" Action : implements
+LoginAction "1" -up-> "1" LoginUI : show()
+
+LoginUI "1" -up-> "1" AuthenticationCredentialHandler : have
+AuthenticationCredentialHandler "1" -up-> "1" CredentialHandler : implements
+AuthenticationCredentialHandler "1" -up-> "1" Authenticator : have
+AuthenticationCredentialHandler "1" -up-> "1" AuthzRegistry : contacts to get AuthenticationService
+
+AuthenticationService "1" -up-> "1" Authenticator : implements
+AuthenticationService "1" -up-> "1" PasswordPolicy : have
+AuthenticationService "1" -up-> "1" PasswordEncoder : have
+AuthenticationService "1" -up-> "1" UserRepository : have
+AuthenticationService "1" -up-> "1" AuthorizationService : have
+
+JpaUserRepository "1" -up-> "1" UserRepository : implements
+JpaUserRepository "1" -up-> "1" JpaBaseRepository : extends
+UserRepository "1" -up-> "1" DomainRepository : extends
+
+AuthorizationService "1" -up-> "1" UserSession : creates
+SystemUser "1" -up-> "1" RoleSet : have
+UserRepository "1" -up-> "*" SystemUser : have
+UserSession "1" -up-> "1" SystemUser : have
+
+LoginUI "1" -up-> "1" AbstractUI : implements
+MainMenu "1" -up-> "1" AbstractUI : implements
+MainMenu "1" -up-> "*" Menu : creates
+MainMenu "1" -up-> "1" MenuRenderer : creates
+
+NonCustomerPasswordEncoder "1" -up-> PasswordEncoder : implements
+NonCustomerPasswordPolicy "1" -up-> PasswordPolicy : implements
+
+@enduml

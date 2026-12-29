@@ -1,0 +1,13 @@
+@startuml
+actor "Show Designer" as User
+participant ":System" as UI
+
+
+activate User
+User -> UI : Edit the discription of a figure category
+activate UI
+
+UI -> User : display success message
+deactivate UI
+deactivate User
+@enduml

@@ -1,0 +1,129 @@
+@startuml
+
+package UI{
+class ListCustomerRepresentativeUI<<User Interface>>{
+    - ListCustomerRepresentativeController ctrl
+    + displayListCustomerRepresentatives()
+    + displayListCustomers()
+}
+}
+
+package Controller{
+class ListCustomerRepresentativeController <<Controller>>{
+    - ListCustomerRepresentativeService service
+    + listCustomers(): List<CustomerDTO>
+    + listCustomerRepresentative(customerId): List<CustomerRepresentativeDTO>
+}
+}
+
+package Service{
+class ListCustomerRepresentativeService{
+    - CustomerDTOMapper customerMapper
+    - CustomerRepresentativeDTOMapper repMapper
+    - CustomerRepository customerRepository
+    - CustomerRepresentativeRepository customerRepRepository
+    + listCustomers(): List<CustomerDTO>
+    + listCustomerRepresentative(customerId): List<CustomerRepresentativeDTO>
+}
+}
+
+
+package Repository{
+class RepositoryFactory {
+    + customerRepresentativeRepository(): CustomerRepresentativeRepository
+    + customerRepository(): CustomerRepository
+}
+
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+interface CustomerRepository {
+    + findAllCustomers(): Iterable<Customer>
+    + findCustomerById(customerID): Customer
+}
+
+class JpaCustomerRepository<<Repository>> {
+    + findAllCustomers(): Iterable<Customer>
+    + findCustomerById(customerID): Customer
+}
+
+class InMemoryCustomerRepository<<Repository>> {
+    + findAllCustomers(): Iterable<Customer>
+    + findCustomerById(customerID): Customer
+}
+
+interface CustomerRepresentativeRepository {
+    + findAllActiveRepresentativesFromList(List<CustomerRepresentatives> customerRepresentativesList): Iterable<CustomerRepresentative>
+    + findCustomerRepById(repId): CustomerRepresentative
+}
+
+class JpaCustomerRepresentativeRepository<<Repository>> {
+    + findAllActiveRepresentativesFromList(List<CustomerRepresentatives> customerRepresentativesList): Iterable<CustomerRepresentative>
+    + findCustomerRepById(repId): CustomerRepresentative
+}
+
+class InMemoryCustomerRepresentativeRepository<<Repository>> {
+    + findAllActiveRepresentativesFromList(List<CustomerRepresentatives> customerRepresentativesList): Iterable<CustomerRepresentative>
+    + findCustomerRepById(repId): CustomerRepresentative
+}
+}
+
+package Domain{
+class CustomerDTO{
+    - customerID: ID
+    - customerName: Name
+    - customerVAT: VAT
+    - customerAddress: Address
+    - customerType: CustomerType
+    - representativesListDTO: List<CustomerRepresentativeDTO>
+    + toDTO(customerID, customerName, customerVAT, customerAddress, customerType, representativesListDTO)
+}
+
+class CustomerDTOMapper{
+    + create(CustomerDTO, customer: Customer)
+    + toDTOlist(customersList): List<CustomerDTO>
+}
+
+class CustomerRepresentativeDTO {
+    - representativeID: ID
+    - representativeName: Name
+    - representativePassword: Password
+    - representativePosition: Position
+    - representativeStatus: RepresentativeStatus
+    - representativeEmail: Email
+    - representativePhoneNumber: PhoneNumber
+    + CustomerRepresentativeDTO(representativeID, representativeName, representativePassword, representativePosition, representativeStatus, representativeEmail, representativePhoneNumber)
+}
+
+class CustomerRepresentativeDTOMapper {
+    + create(dto: CustomerRepresentativeDTO, customerRepresentative: CustomerRepresentative)
+    + toDTOlist(representativesList): Iterable<CustomerRepresentativeDTO>
+}
+
+}
+
+
+
+
+ListCustomerRepresentativeUI --> ListCustomerRepresentativeController
+CustomerRepresentativeDTOMapper "1" --> "*" CustomerRepresentativeDTO
+CustomerDTOMapper "1" --> "*" CustomerDTO
+PersistenceContext "1" --> "*" RepositoryFactory
+RepositoryFactory "1" --> "*" CustomerRepresentativeRepository
+RepositoryFactory "1" --> "*" CustomerRepository
+ListCustomerRepresentativeService "1" --up> "1" CustomerRepresentativeDTOMapper
+ListCustomerRepresentativeService "1" --up> "1" CustomerDTOMapper
+
+
+ListCustomerRepresentativeController "1" --> "1" ListCustomerRepresentativeService
+ListCustomerRepresentativeService "1" --> "1" CustomerRepresentativeRepository
+ListCustomerRepresentativeService "1" --> "1" CustomerRepository
+ListCustomerRepresentativeService "1" --down> "1" PersistenceContext
+
+CustomerRepository "                1" <|.. "          1" JpaCustomerRepository: implements
+CustomerRepository "                1" <|.. "          1" InMemoryCustomerRepository: implements
+CustomerRepresentativeRepository "                1" <|.. "          1" JpaCustomerRepresentativeRepository: implements
+CustomerRepresentativeRepository "                1" <|.. "          1" InMemoryCustomerRepresentativeRepository: implements
+
+@enduml

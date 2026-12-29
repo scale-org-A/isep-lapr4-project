@@ -1,0 +1,27 @@
+@startuml US221-SSD
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Add maintenance type
+
+autonumber
+
+actor "Drone Tech" as CRM
+participant ":System" as SYS
+
+activate CRM
+
+CRM -> SYS: Requests to add maintenance type
+activate SYS
+
+SYS --> CRM: Requests maintenance type data \n(name, description, reset usage)
+deactivate SYS
+CRM -> SYS: Inputs maintenance type data
+
+activate SYS
+
+SYS --> CRM: Shows message of success containing details of the\nmaintenance type
+deactivate SYS
+
+@enduml

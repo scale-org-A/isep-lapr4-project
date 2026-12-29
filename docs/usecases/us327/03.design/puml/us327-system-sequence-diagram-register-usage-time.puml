@@ -1,0 +1,86 @@
+@startuml
+participant RegisterDroneUsageUI as UI <<presentation>>
+participant RegisterUsageController as Controller <<application>>
+participant RegisterUsageService as Service <<application>>
+participant AuthzRegistry as Registry <<infrastructure>>
+participant AuthorizationService as Authz <<application>>
+participant DroneRepository as Repo <<repository>>
+participant DroneSerialNumber as SerialVO <<valueObject>>
+participant UsageTime as UsageVO <<valueObject>>
+participant "serialVO:Drone" as DroneEntity <<domain>>
+participant UsageRecord as UsageRecord <<valueObject>>
+
+participant "totalUsageCounter:UsageTime" as UsageTime 
+participant TransactionalContext as TxCtx <<infrastructure>>
+
+activate UI
+
+group Register Drone Usage
+
+    UI -> Controller : registerUsage(droneSerial, usageHHMM)
+    activate Controller
+
+    ref over Controller : **(/reference_sds/Authorization)** Authorization Drone Tech 
+
+    Controller -> Service : registerUsage(droneSerial, usageHHMM)
+    activate Service
+
+
+    Service -> SerialVO : create DroneSerialNumber(droneSerial)
+    activate SerialVO
+    SerialVO --> Service : serialVO
+    deactivate SerialVO
+
+    Service -> Repo : findDroneBySerialNumber
+    activate Repo
+    Repo --> Service : drone
+    deactivate Repo
+
+    Service -> UsageVO : create UsageTime(usageHHMM)
+    activate UsageVO
+    
+    UsageVO --> Service : usage
+    deactivate UsageVO
+
+    Service -> DroneEntity : registerUsage(currentDate, usage)
+    activate DroneEntity
+
+    DroneEntity -> UsageRecord: create UsageRecord(date, usage)
+    activate UsageRecord
+    UsageRecord --> DroneEntity : usageRecord
+    deactivate UsageRecord
+    DroneEntity -> DroneEntity: usageRecords.add(usageRecord)
+    DroneEntity -> DroneEntity: totalUsageCounter.totalMinutes() + usage.totalMinutes();
+    DroneEntity -> UsageTime: create UsageTime(newTotal)
+    activate UsageTime
+    deactivate UsageTime
+
+    ' DroneEntity -[#white]> DroneEntity
+
+    deactivate DroneEntity
+   
+    Service -> TxCtx : beginTransaction()
+    activate TxCtx
+    deactivate TxCtx
+
+    Service -> Repo : save(drone)
+    activate Repo
+    deactivate Repo
+
+    Service -> TxCtx : commit()
+    activate TxCtx
+    deactivate TxCtx
+
+    deactivate Service
+    deactivate Controller
+
+    alt failure
+        TxCtx --> Service : rollback
+        Service --> Controller : DroneUsageException ("Error persisting usage time…")
+        Controller --> UI : throws exception
+        deactivate Controller
+    end
+
+end
+
+@enduml

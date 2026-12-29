@@ -1,0 +1,48 @@
+@startuml
+skinparam linetype ortho
+skinparam Shadowing False
+
+left to right direction
+
+skinparam class {
+    BackgroundColor<<Entity>> Moccasin
+    BackgroundColor<<value object>> Azure
+    BackgroundColor<<Event>> MediumAquaMarine
+    BackgroundColor<<Service>> MistyRose
+    ArrowColor DarkSlateGrey
+}
+
+skinparam package {
+    BackgroundColor Azure
+    packageLayout grid
+    packageColumn 2
+}
+
+package DRONETECH <<Aggregate>> {
+  class DroneTech <<Aggregate Root>> {
+  }
+}
+
+
+'-------------------- MAINTENANCETYPE AGGREGATE --------------
+package MAINTENANCETYPE <<Aggregate>> {
+  class MaintenanceType <<Aggregate Root>> {
+    + createMaintenanceType()
+    + updateMaintenanceType()
+  }
+  class MaintenanceTypeId <<vo>> <<aggregate identifier>>
+  class MaintenanceTypeName <<vo>>
+  class MaintenanceTypeDescription <<vo>>
+  class ResetsUsageTime <<vo>>
+
+  MaintenanceType *-- MaintenanceTypeId
+  MaintenanceType *-- MaintenanceTypeName
+  MaintenanceType *-- MaintenanceTypeDescription
+  MaintenanceType *-- ResetsUsageTime
+}
+
+DroneTech --> MaintenanceType: lists
+@enduml
+
+
+

@@ -1,0 +1,21 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - List Users
+
+autonumber
+
+actor "Administrator" as Admin
+participant ":System" as System
+
+activate Admin
+
+Admin -> System : asks to list the users in the system
+activate System
+
+System --> Admin : shows all users(name and role) and their respective status in the system
+deactivate System
+
+@enduml

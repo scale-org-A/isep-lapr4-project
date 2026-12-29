@@ -1,0 +1,33 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - Remove drone from inventory Success Scenario
+
+autonumber
+
+actor "Drone Tech" as DT
+participant ":System" as System
+
+activate DT
+
+DT -> System : asks to remove a drone
+activate System
+
+System --> DT : requests the user to select the ID of the model.
+deactivate System
+
+DT -> System : selects an ID of the model.
+activate System
+
+System --> DT : requests data (reason of removal)
+deactivate System
+
+DT -> System : types requested data
+activate System
+
+System --> DT : shows all data and displays operation success
+deactivate System
+
+@enduml

@@ -1,0 +1,86 @@
+DroneType droneTypeA;
+    Position aPos=(0,0,0);
+    Position anotherPos=(0,10,0);
+    Position zAxis=(0,0,1);
+    Position bPos=(0,0,-50);
+    Position anotherPos1=(0,10,0);
+    Position bAxis=(2,2,2);
+    Velocity aVelocity=5.1;
+    Velocity rotVelocity=PI/10;
+    Velocity aVelocity1=-5.1;
+    Velocity rotVelocity1=3*PI;
+    Distance aLenght=20;
+    Distance aLenght1=-20;
+
+Line aLine = new Line(aPos,aLenght,droneTypeA);
+Rectangle aRectangle = new Rectangle(anotherPos,aLenght,aLenght,droneTypeA);
+Line bLine = new Line(bPos,aLenght1,droneTypeB);
+Rectangle aRectangle1 = new Rectangle(anotherPos1,aLenght1,aLenght1,droneTypeA);
+
+pause(10);
+pause(-10);
+
+figure aRectangle
+    before
+        aRectangle.lightsOn(GREEN);
+        aRectangle.move((0,0,1),40,aVelocity);
+    endbefore
+
+    aRectangle.lightsOn(RED);
+    group
+        aRectangle.rotate(aPos,zAxis,-2*PI,rotVelocity);
+    endgroup
+
+    after
+        aRectangle.move((0,0,-1),40,aVelocity);
+        aRectangle.lightsOff;
+    endafter
+endfigure
+
+figure aRectangle1
+    before
+        aRectangle1.lightsOn(GREEN);
+        aRectangle1.move((0,0,1),40,aVelocity1);
+    endbefore
+
+    aRectangle1.lightsOn(RED);
+    group
+        aRectangle1.rotate(bPos,bAxis,-2*PI,rotVelocity1);
+    endgroup
+
+    after
+        aRectangle1.movePos(nonExistentPosition,aVelocity1);
+        aRectangle1.lightsOff;
+    endafter
+endfigure
+
+figure aLine
+    before
+        aLine.lightsOn(YELLOW);
+        aLine.move((0,0,1),30,aVelocity);
+    endbefore
+
+    aLine.lightsOn(RED);
+    group
+        aLine.rotate(aPos,zAxis,2*PI,rotVelocity);
+    endgroup
+
+    after
+        aLine.move((0,0,-1),30,aVelocity);
+        aLine.lightsOff;
+    endafter
+endfigure
+
+figure bLine
+    before
+        bLine.lightsOn(PURPLE);
+        bLine.move((0,0,1),30,undefinedVelocity);
+    endbefore
+
+    bLine.lightsOn(RED);
+    after
+        bLine.move((0,0,-1),30,aVelocity1);
+        bLine.lightsOff;
+    endafter
+endfigure
+

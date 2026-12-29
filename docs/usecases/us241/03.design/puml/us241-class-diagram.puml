@@ -1,0 +1,141 @@
+@startuml
+
+package UI {
+class AddDroneToInventoryUI {
+    - AddDroneToInventoryController ctrl
+    + doShow(): boolean
+    + headline(): String
+}
+}
+
+package Application {
+class AddDroneToInventoryController {
+    - DroneRepository droneRepository
+    - DroneModelRepository droneModelRepository
+    - DroneModelDTOMapper mapper
+    + listDroneModels(): List<DroneModelDTO>
+    + addDroneToInventory(serialNumber, acquisitionDate, droneModelDTO, maintenanceDate, maintenanceDescription): Drone
+    + addAndSaveDroneToInventory(serialNumber, acquisitionDate, droneModelDTO, maintenanceDate, maintenanceDescription): Drone
+    + createDroneMaintenanceRecord(maintenanceDate, maintenanceDescription): DroneMaintenanceRecord
+}
+}
+
+package Persistence {
+class PersistenceContext {
+    + repositories(): RepositoryFactory
+}
+
+class RepositoryFactory {
+    + drones(): DroneRepository
+    + droneModels(): DroneModelRepository
+}
+
+interface DroneRepository {
+    + findDroneBySerialNumber(droneSerialNumber): Drone
+    + save(drone): Drone
+}
+
+interface DroneModelRepository {
+    + findAllDroneModels(): List<DroneModel>
+    + findDroneModelByID(droneModelID): DroneModel
+}
+
+class JpaDroneRepository implements DroneRepository {
+    + findDroneBySerialNumber(droneSerialNumber): Drone
+    + save(drone): Drone
+}
+
+class InMemoryDroneRepository implements DroneRepository {
+    + findDroneBySerialNumber(droneSerialNumber): Drone
+    + save(drone): Drone
+}
+
+class JpaDroneModelRepository implements DroneModelRepository {
+    + findDroneBySerialNumber(droneSerialNumber): Drone
+    + save(drone): Drone
+}
+
+class InMemoryDroneModelRepository implements DroneModelRepository {
+    + findDroneBySerialNumber(droneSerialNumber): Drone
+    + save(drone): Drone
+}
+}
+
+package Domain {
+class Drone{
+    - id: Long
+    - droneModel: DroneModel
+    - droneStatus: DroneStatus
+    - acquisitionDate: Date
+    - droneSerialNumber: DroneSerialNumber
+    - droneMaintenanceRecords: List<DroneMaintenanceRecord>
+    + Drone(droneSerialNumber, acquisitionDate, droneMaintenanceRecords, droneModel)
+    + identity(): Long
+}
+
+
+
+class DroneModel {
+    - droneModelID: Long
+    - droneModelName: DroneModelName
+    - droneWindBehaviours: List<DroneWindBehaviour>
+    - language: ProgrammingLanguage
+}
+
+class DroneMaintenanceRecord {
+    - id: Long
+    - maintenanceDate: Date
+    - maintenanceDescription: DroneMaintenanceDescription
+    - drone: Drone
+    + DroneMaintenanceRecord(maintenanceDate, maintenanceDescription)
+}
+
+
+class DroneSerialNumber <<vo>> <<aggregate identifier>>
+class AcquisitionDate <<vo>>
+enum DroneStatus <<Enum>> {
+    Available
+    Unavailable
+    UnderMaintenance
+}
+
+}
+
+package DTO {
+class DroneModelDTO {
+    - droneModelId: DroneModelId
+    - droneModelName: DroneModelName
+    - droneWindBehaviour: List<WindBehaviour>
+    - languageId: LanguageId
+    + DroneModelDTO(droneModelId, droneModelName)
+}
+
+class DroneModelDTOMapper {
+    + toDTO(model: DroneModel): DroneModelDTO
+    + toDTOlist(modelsList): List<DroneModelDTO>
+}
+}
+
+' Relationships
+AddDroneToInventoryUI --> AddDroneToInventoryController
+AddDroneToInventoryController --> DroneRepository
+AddDroneToInventoryController --> DroneModelRepository
+AddDroneToInventoryController --> DroneModelDTOMapper
+AddDroneToInventoryController --> PersistenceContext
+
+RepositoryFactory ..> DroneRepository: creates
+RepositoryFactory ..> DroneModelRepository: creates
+PersistenceContext ..> RepositoryFactory: creates
+
+DroneModelDTOMapper ..> DroneModelDTO: creates
+DroneModelDTOMapper ..> DroneModel: uses
+
+Drone *-- DroneSerialNumber
+Drone *-- DroneStatus
+Drone *-- AcquisitionDate
+Drone "*" --> "1" DroneModel
+Drone "1" *-- "*" DroneMaintenanceRecord
+
+DroneMaintenanceRecord --> Drone
+
+@enduml
